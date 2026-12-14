@@ -1,60 +1,45 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PETUK PARA SMART RESTAURANT</title>
+<meta name="theme-color" content="#172554">
+<title>পেটুকপাড়া | PETUK PARA SMART RESTAURANT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f3f6fb;
- color:#172554;
-}
-header{
- background:#172554;
- color:white;
- text-align:center;
- padding:30px 15px;
- border-bottom:5px solid #fbbf24;
-}
-header h1{color:#fbbf24;margin:0;font-size:30px}
-header p{margin:8px 0 0;letter-spacing:2px}
-main{max-width:600px;margin:25px auto;padding:16px}
-.panel{
- background:white;
- padding:24px;
- border-radius:18px;
- box-shadow:0 5px 20px #17255418;
- text-align:center;
-}
-h2{color:#0f766e}
-p{line-height:1.6}
-.welcome{font-size:23px;font-weight:bold}
-footer{
- text-align:center;
- color:#64748b;
- padding:20px;
-}
+:root{--navy:#172554;--gold:#fbbf24;--teal:#0f766e;--bg:#f3f6fb;--ink:#172033}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Bengali",sans-serif}header{background:var(--navy);color:white;text-align:center;padding:22px 14px;border-bottom:5px solid var(--gold)}header h1{margin:0;color:var(--gold);font-size:27px}header p{margin:6px 0 0;letter-spacing:1.5px}main{max-width:850px;margin:18px auto;padding:0 13px}.intro,.section,.cart{background:white;border-radius:16px;padding:17px;margin-bottom:15px;box-shadow:0 4px 16px #17255412}.intro{text-align:center}.intro h2{margin:4px 0 8px;color:var(--teal)}.muted{color:#64748b;font-size:14px;line-height:1.5}.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.food{border:1px solid #e2e8f0;border-radius:13px;overflow:hidden;background:white}.food img{width:100%;height:125px;object-fit:cover;background:#e2e8f0}.food .pad{padding:10px}.food h3{font-size:16px;margin:0 0 5px;min-height:38px}.price{font-weight:bold;color:var(--teal);margin:6px 0}.btn{border:0;border-radius:9px;background:var(--navy);color:white;padding:11px 14px;font-weight:bold;cursor:pointer}.btn.gold{background:var(--gold);color:#172554}.btn:disabled{opacity:.5}.field{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:5px 0 12px;font-size:16px;background:white}.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.qty{display:flex;gap:8px;align-items:center}.qty button{width:30px;height:30px;border:0;border-radius:7px;background:#e2e8f0;font-size:18px}.cart-line{padding:9px 0;border-bottom:1px solid #e2e8f0}.hidden{display:none!important}.notice{padding:11px;border-radius:9px;background:#ecfeff;color:#155e75;margin:10px 0}.error{background:#fef2f2;color:#991b1b}.success{background:#ecfdf5;color:#166534}footer{text-align:center;padding:18px;color:#64748b;font-size:13px}a{color:inherit}@media(max-width:420px){header h1{font-size:23px}.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.food img{height:110px}}
 </style>
 </head>
 <body>
-<header>
-<h1>🍽️ PETUK PARA</h1>
-<p>SMART RESTAURANT</p>
-</header>
+<header><h1>🍽️ পেটুকপাড়া</h1><p>PETUK PARA SMART RESTAURANT</p><div style="margin-top:8px;font-size:13px">বেলতলী বাজার, গোসাবা, দক্ষিণ ২৪ পরগনা</div></header>
 <main>
-<div class="panel">
-<div class="welcome">স্বাগতম!</div>
-<h2>স্বাদের আনন্দ, প্রতিদিন</h2>
-<p>আপনার পছন্দের খাবার বেছে নিন এবং সহজেই অর্ডার করুন।</p>
-<p>আমাদের ডিজিটাল মেনু খুব শীঘ্রই আসছে।</p>
-</div>
-</main>
-<footer>
-PETUK PARA RESTAURANT
-</footer>
-</body>
-</html>
+<section class="intro"><h2>স্বাদের আনন্দ, প্রতিদিন!</h2><p class="muted">আপনার পছন্দের খাবার বেছে নিন, কার্টে যোগ করুন এবং অর্ডার পাঠান।</p></section>
+<section class="section"><div class="row"><h2 style="margin:0;color:#0f766e">আমাদের খাবারের মেনু</h2><span id="menuCount" class="muted"></span></div><p class="muted">খাবারের ছবি ও দাম সরাসরি রেস্টুরেন্টের মেনু থেকে দেখানো হচ্ছে।</p><div id="menuMessage" class="notice">মেনু লোড হচ্ছে...</div><div id="menuGrid" class="menu-grid"></div></section>
+<section class="cart"><h2 style="margin-top:0;color:#0f766e">আপনার অর্ডার</h2><div id="cartEmpty" class="muted">এখনও কোনো খাবার যোগ করেননি।</div><div id="cartItems"></div><div class="row" style="margin-top:12px"><strong>মোট</strong><strong id="cartTotal">₹0</strong></div></section>
+<section class="section"><h2 style="margin-top:0;color:#0f766e">অর্ডারের ধরন</h2><label><input type="radio" name="orderType" value="dine_in" checked> রেস্টুরেন্টে বসে খাব (Dine-in)</label><br><label><input type="radio" name="orderType" value="delivery"> বাড়িতে খাবার নেব (Home Delivery)</label>
+<div id="dineFields" style="margin-top:13px"><label for="tableCode">আপনার টেবিল নির্বাচন করুন</label><select id="tableCode" class="field"><option value="">টেবিল নির্বাচন করুন</option><option value="TABLE01">Table 1</option><option value="TABLE02">Table 2</option><option value="TABLE03">Table 3</option><option value="TABLE04">Table 4</option><option value="TABLE05">Table 5</option><option value="TABLE06">Table 6</option><option value="TABLE07">Table 7</option><option value="TABLE08">Table 8</option><option value="TABLE09">Table 9</option><option value="TABLE10">Table 10</option><option value="TABLE11">Table 11</option><option value="TABLE12">Table 12</option></select></div>
+<div id="deliveryFields" class="hidden" style="margin-top:13px"><label>আপনার নাম</label><input id="customerName" class="field" maxlength="100" placeholder="নাম লিখুন"><label>মোবাইল নম্বর</label><input id="customerPhone" class="field" inputmode="tel" maxlength="15" placeholder="মোবাইল নম্বর লিখুন"><label>সম্পূর্ণ ঠিকানা</label><textarea id="deliveryAddress" class="field" rows="3" maxlength="500" placeholder="বাড়ির ঠিকানা লিখুন"></textarea><p class="muted">দূরের ডেলিভারির চার্জ অর্ডার নিশ্চিত করার আগে ফোনে আলোচনা করে জানানো হবে।</p><p><a href="tel:9093244008">📞 9093244008</a> &nbsp; <a href="tel:6301009462">📞 6301009462</a></p></div>
+<label for="notes">অতিরিক্ত নির্দেশ (ঐচ্ছিক)</label><textarea id="notes" class="field" rows="2" maxlength="500" placeholder="যেমন: ঝাল কম / অন্য কোনো কথা"></textarea><button id="submitOrder" class="btn gold" style="width:100%">অর্ডার পাঠান</button><div id="orderMessage" class="notice hidden" role="status"></div></section>
+</main><footer>পেটুকপাড়া রেস্টুরেন্ট · বেলতলী বাজার, গোসাবা<br>গ্রাহক সহায়তা: 9093244008 / 6301009462</footer>
+<script>
+// Supabase public/publishable key is intended for browser use. Never put a service_role or secret key here.
+const SUPABASE_URL = 'https://nckqbcibcipyoxqpflme.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_3LWdTuZnIXeAP1oUpdH9zg_HbgdC_W_';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let menu = [];
+const cart = new Map();
+const money = n => '₹' + Number(n).toFixed(0);
+const el = id => document.getElementById(id);
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderMenu(){
+ const grid=el('menuGrid'); grid.innerHTML='';
+ menu.forEach(item=>{const name=item.name_bn||item.name_en||'খাবার';const card=document.createElement('article');card.className='food';card.innerHTML=`<img loading="lazy" src="${escapeHtml(item.image_url||'')}" alt="${escapeHtml(name)}" onerror="this.style.display='none'"><div class="pad"><h3>${escapeHtml(name)}</h3><div class="muted">${escapeHtml(item.name_en||'')}</div><div class="price">${money(item.price)}</div><button class="btn" type="button">কার্টে যোগ করুন</button></div>`;card.querySelector('button').addEventListener('click',()=>{const old=cart.get(item.id);cart.set(item.id,{item,quantity:(old?.quantity||0)+1});renderCart();});grid.appendChild(card);});
+ el('menuCount').textContent=menu.length+'টি খাবার';
+}
+function renderCart(){const wrap=el('cartItems');wrap.innerHTML='';let total=0;el('cartEmpty').classList.toggle('hidden',cart.size>0);cart.forEach(({item,quantity})=>{total+=Number(item.price)*quantity;const line=document.createElement('div');line.className='cart-line row';line.innerHTML=`<div><strong>${escapeHtml(item.name_bn||item.name_en)}</strong><div class="muted">${money(item.price)} × ${quantity}</div></div><div class="qty"><button type="button" aria-label="কমাও">−</button><strong>${quantity}</strong><button type="button" aria-label="বাড়াও">+</button></div>`;const buttons=line.querySelectorAll('button');buttons[0].onclick=()=>{if(quantity<=1)cart.delete(item.id);else cart.set(item.id,{item,quantity:quantity-1});renderCart();};buttons[1].onclick=()=>{if(quantity<20)cart.set(item.id,{item,quantity:quantity+1});renderCart();};wrap.appendChild(line);});el('cartTotal').textContent=money(total);}
+async function loadMenu(){try{const {data,error}=await db.from('menu_items').select('id,name_bn,name_en,description,price,image_url').eq('is_available',true).order('id');if(error)throw error;menu=data||[];el('menuMessage').classList.toggle('hidden',menu.length>0);if(!menu.length)el('menuMessage').textContent='এখন কোনো উপলব্ধ খাবার পাওয়া যায়নি।';renderMenu();}catch(e){el('menuMessage').textContent='মেনু লোড হয়নি: '+e.message;el('menuMessage').classList.add('error');}}
+document.querySelectorAll('input[name="orderType"]').forEach(r=>r.addEventListener('change',()=>{const delivery=document.querySelector('input[name="orderType"]:checked').value==='delivery';el('deliveryFields').classList.toggle('hidden',!delivery);el('dineFields').classList.toggle('hidden',delivery);}));
+el('submitOrder').addEventListener('click',async()=>{const msg=el('orderMessage');msg.className='notice';msg.classList.remove('hidden','error','success');if(!cart.size){msg.textContent='আগে অন্তত একটি খাবার কার্টে যোগ করুন।';msg.classList.add('error');return;}const type=document.querySelector('input[name="orderType"]:checked').value;const name=el('customerName').value.trim();const phone=el('customerPhone').value.trim();const address=el('deliveryAddress').value.trim();const tableCode=el('tableCode').value;if(type==='delivery'&&(!name||!phone||!address)){msg.textContent='নাম, মোবাইল নম্বর ও ঠিকানা পূরণ করুন।';msg.classList.add('error');return;}if(type==='dine_in'&&!tableCode){msg.textContent='আপনার টেবিল নির্বাচন করুন।';msg.classList.add('error');return;}const items=Array.from(cart.entries()).map(([id,v])=>({menu_item_id:id,quantity:v.quantity}));const btn=el('submitOrder');btn.disabled=true;btn.textContent='অর্ডার পাঠানো হচ্ছে...';try{const {data,error}=await db.rpc('create_customer_order',{p_order_type:type==='delivery'?'delivery':'dine_in',p_customer_name:type==='delivery'?name:null,p_customer_phone:type==='delivery'?phone:null,p_delivery_address:type==='delivery'?address:null,p_table_code:type==='dine_in'?tableCode:null,p_items:items,p_notes:el('notes').value.trim()||null});if(error)throw error;cart.clear();renderCart();msg.textContent='আপনার অর্ডার গ্রহণ করা হয়েছে। অর্ডার নম্বর: '+data;msg.classList.add('success');el('notes').value='';if(type==='delivery'){el('customerName').value='';el('customerPhone').value='';el('deliveryAddress').value='';}}catch(e){msg.textContent='অর্ডার পাঠানো যায়নি: '+e.message;msg.classList.add('error');}finally{btn.disabled=false;btn.textContent='অর্ডার পাঠান';}});
+loadMenu();
+</script>
+</body></html>
