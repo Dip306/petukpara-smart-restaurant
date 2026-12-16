@@ -74,9 +74,10 @@ function editFood(id){let f=foods.find(x=>x.id===id);if(!f)return;editingId=id;$
 $('resetFood').onclick=()=>{editingId=null;['aEn','aBn','aPrice','aUrl','aImage'].forEach(id=>$(id).value='')};
 $('saveFood').onclick=async()=>{if(!isAdmin)return;let en=$('aEn').value.trim(),bn=$('aBn').value.trim(),price=Number($('aPrice').value),category_id=$('aCat').value,image_url=$('aUrl').value.trim();if(!en||!price||!category_id){alert('English name, price ও category দিন।');return}let file=$('aImage').files[0];if(file){let path=`${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;let up=await db.storage.from('menu-images').upload(path,file,{upsert:true});if(up.error){alert('ছবি upload হয়নি: '+up.error.message);return}image_url=db.storage.from('menu-images').getPublicUrl(path).data.publicUrl}let payload={name_en:en,name_bn:bn,price,category_id,image_url:image_url||null,is_available:true};let result=editingId?await db.from('menu_items').update(payload).eq('id',editingId):await db.from('menu_items').insert(payload);if(result.error){alert('Save হয়নি: '+result.error.message+' (Admin write policy পরীক্ষা করতে হবে)');return}alert('খাবার সংরক্ষণ হয়েছে।');$('resetFood').click();await loadMenu();await loadAdminFoods()};
 $('logout').onclick=async()=>{await db.auth.signOut();isAdmin=false;$('adminBox').classList.remove('show');$('adminOpen').textContent='Admin Login'};
-loadMenu();renderCartBar();
 
-<script>
+loadMenu();
+renderCartBar();
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     navigator.serviceWorker.register(
@@ -86,6 +87,4 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
-</script>
-
 </script></body></html>
