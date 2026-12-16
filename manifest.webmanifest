@@ -1,0 +1,25 @@
+
+{
+  "name": "পেটুকপাড়া স্মার্ট রেস্টুরেন্ট",
+  "short_name": "পেটুকপাড়া",
+  "description": "Petukpara Chinese & Indian Restaurant",
+  "lang": "bn",
+  "start_url": "/petukpara-smart-restaurant/",
+  "scope": "/petukpara-smart-restaurant/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#101827",
+  "background_color": "#101827",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
