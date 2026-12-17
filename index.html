@@ -187,8 +187,25 @@ async function loadAdminFoods(){
  const {data,error}=await db.from('menu_items').select('id,name_en,name_bn,price,is_available,category_id,image_url').order('name_en');
  if(error){$('adminFoods').textContent=error.message;return}
  adminFoods=data||[];
- $('adminFoods').innerHTML=adminFoods.map(f=>`<div class="cart-line"><div><b>${esc(f.name_en)}</b><small>${esc(f.name_bn)} · ${money(f.price)} · ${f.is_available?'Available':'Hidden'}</small></div><button class="edit-btn" data-edit="${f.id}">Edit</button></div>`).join('');
+ $('adminFoods').innerHTML=adminFoods.map(f=>`<div class="cart-line"><div><b>${esc(f.name_en)}</b><small>${esc(f.name_bn)} · ${money(f.price)} · ${f.is_available?'Available':'Hidden'}</small></div><div class="admin-actions"><button class="edit-btn" data-edit="${f.id}">Edit</button><button class="edit-btn" data-availability="${f.id}">${f.is_available?'Hide':'Show'}</button><button class="edit-btn" data-delete="${f.id}" style="color:#b42318">Delete</button></div></div>`).join('');
  $('adminFoods').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editFood(b.dataset.edit));
+ $('adminFoods').querySelectorAll('[data-availability]').forEach(b=>b.onclick=()=>toggleFoodAvailability(b.dataset.availability));
+ $('adminFoods').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteFood(b.dataset.delete));
+}
+async function toggleFoodAvailability(id){
+ if(!isAdmin)return;
+ const food=adminFoods.find(f=>String(f.id)===String(id));if(!food)return;
+ const {error}=await db.from('menu_items').update({is_available:!food.is_available}).eq('id',id);
+ if(error){alert('পরিবর্তন করা যায়নি: '+error.message);return}
+ await loadMenu();await loadAdminFoods();
+}
+async function deleteFood(id){
+ if(!isAdmin)return;
+ const food=adminFoods.find(f=>String(f.id)===String(id));if(!food)return;
+ if(!confirm(`"${food.name_en}" স্থায়ীভাবে Delete করবেন? আগের অর্ডারে যুক্ত থাকলে Delete নাও হতে পারে; সেক্ষেত্রে Hide করুন।`))return;
+ const {error}=await db.from('menu_items').delete().eq('id',id);
+ if(error){alert('Delete করা যায়নি। খাবারটি আগের অর্ডারে ব্যবহৃত হলে Hide করুন।\n\n'+error.message);return}
+ await loadMenu();await loadAdminFoods();
 }
 function editFood(id){
  const f=adminFoods.find(x=>x.id===id);if(!f)return;
