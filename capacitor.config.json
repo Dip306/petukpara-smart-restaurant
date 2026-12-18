@@ -1,0 +1,13 @@
+{
+  "appId": "in.petukpara.customer",
+  "appName": "Petukpara",
+  "webDir": "www",
+  "server": {
+    "url": "https://dip306.github.io/petukpara-smart-restaurant/",
+    "cleartext": false,
+    "allowNavigation": [
+      "dip306.github.io",
+      "*.supabase.co"
+    ]
+  }
+}
