@@ -97,7 +97,7 @@ header{background:linear-gradient(180deg,#06142f 0%,#071b3c 58%,#f3b900 58%,#f3b
   <div class="field"><label>Phone Number</label><input id="custPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div>
   <div class="field"><label>Delivery Address</label><textarea id="custAddress" placeholder="সম্পূর্ণ ঠিকানা লিখুন"></textarea></div>
   <div class="field"><label>Payment Method</label><select id="paymentMethod"><option value="cod">Cash on Delivery</option><option value="upi">UPI (pay before delivery)</option></select></div>
-  <p class="hint">কাছাকাছি ডেলিভারি ফ্রি হতে পারে। দূরের ক্ষেত্রে ডেলিভারি চার্জ আগে ফোনে জানিয়ে সম্মতি নেওয়া হবে। UPI পেমেন্টের বিস্তারিত রেস্টুরেন্ট ফোনে নিশ্চিত করবে।</p>
+  <p class="hint">কাছাকাছি ডেলিভারি ফ্রি হতে পারে। দূরের ক্ষেত্রে ডেলিভারি চার্জ আগে ফোনে জানিয়ে সম্মতি নেওয়া হবে। UPI বেছে নিলে অর্ডারের পর QR কোড বা UPI App দিয়ে পেমেন্ট করতে পারবেন।</p>
   <a href="tel:9093244008" style="color:#087a4b;font-weight:700;font-size:13px">☎ Call restaurant</a>
  </div>
  <div class="field"><label>Notes (optional)</label><textarea id="notes" placeholder="বিশেষ কোনো নির্দেশ থাকলে লিখুন"></textarea></div>
@@ -173,7 +173,16 @@ $('placeOrder').onclick=async()=>{
  try{
   const {data,error}=await db.rpc('create_customer_order_v2',{p_order_type:orderType,p_customer_name:name,p_customer_phone:phone||null,p_delivery_address:address||null,p_table_code:table||null,p_items:rows.map(x=>({menu_item_id:x.food.id,quantity:x.qty})),p_notes:$('notes').value.trim()||null,p_payment_method:payment});
   if(error)throw error;
-  $('orderSuccess').style.display='block';$('orderSuccess').textContent=`অর্ডার গ্রহণ করা হয়েছে! আপনার Order ID: ${data}`;
+  const orderId=String(data||'');
+  const payable=rows.reduce((sum,x)=>sum+Number(x.food.price)*x.qty,0);
+  $('orderSuccess').style.display='block';
+  if(payment==='upi'){
+   const upiUri='upi://pay?pa=Q210195207%40ybl&pn=PETUK%20PARA&am='+payable.toFixed(2)+'&cu=INR&tn='+encodeURIComponent('Petukpara Order '+orderId.slice(0,8));
+   const qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data='+encodeURIComponent(upiUri);
+   $('orderSuccess').innerHTML='<div style="text-align:center"><b>অর্ডার গ্রহণ করা হয়েছে!</b><br>Order ID: '+esc(orderId)+'<br><div style="font-size:22px;font-weight:800;margin:10px 0">Pay '+money(payable)+'</div><img src="'+qrUrl+'" alt="UPI Payment QR Code" width="220" height="220" style="display:block;margin:12px auto;background:white;padding:8px;border-radius:12px" onerror="this.alt=\'QR লোড হয়নি—UPI App বোতাম ব্যবহার করুন\'"><div style="font-size:13px;margin:8px 0">UPI ID: <b>Q210195207@ybl</b></div><a href="'+upiUri+'" style="display:inline-block;background:#071b3c;color:#ffd21b;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:800">PAY WITH UPI APP</a><p style="font-size:12px;color:#087449;margin:10px 0 0">পেমেন্ট করার পর Admin যাচাই করে Paid করবেন। পেমেন্ট সফল না হলে আবার চেষ্টা করুন।</p></div>';
+  }else{
+   $('orderSuccess').textContent='অর্ডার গ্রহণ করা হয়েছে! আপনার Order ID: '+orderId;
+  }
   cart={};renderCart();renderCartBar();$('notes').value='';
  }catch(e){console.error(e);alert('অর্ডার পাঠানো যায়নি: '+(e.message||'Please try again'))}
  finally{btn.disabled=false;btn.textContent='PLACE ORDER'}
