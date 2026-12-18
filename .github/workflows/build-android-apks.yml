@@ -6,6 +6,7 @@ on:
     paths:
       - "package.json"
       - "icon-512.png"
+      - "IMG_20261215_234610.jpg"
       - "index.html"
       - "admin.html"
       - "manifest.webmanifest"
@@ -52,10 +53,11 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Prepare Petukpara app icon
+      - name: Prepare Petukpara app icon from the approved logo
         run: |
           mkdir -p assets
-          node -e "require('sharp')('icon-512.png').resize(1024,1024,{fit:'contain',background:'#101827'}).png().toFile('assets/icon-only.png').then(()=>require('sharp')('icon-512.png').resize(1024,1024,{fit:'contain',background:'#101827'}).png().toFile('assets/icon-foreground.png'))"
+          node -e "const sharp=require('sharp'); sharp('IMG_20261215_234610.jpg').resize(1024,1024,{fit:'contain',background:'#101827'}).png().toFile('assets/icon-only.png').then(()=>sharp('IMG_20261215_234610.jpg').resize(1024,1024,{fit:'contain',background:'#101827'}).png().toFile('assets/icon-foreground.png'))"
+
       - name: Generate Android launcher icons
         run: npx capacitor-assets generate --android
 
