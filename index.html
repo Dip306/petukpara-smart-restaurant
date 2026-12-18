@@ -70,8 +70,9 @@ header{background:linear-gradient(180deg,#06142f 0%,#071b3c 58%,#f3b900 58%,#f3b
    <div class="admin-actions"><button id="saveFood">Save Food</button><button id="resetFood">Clear</button><button id="logout">Logout</button></div>
    <p class="hint">ছবি আপলোড হবে menu-images Storage bucket-এ।</p><h4>Existing foods</h4><div id="adminFoods"></div>
    <section class="orders-admin">
-    <div class="orders-head"><h4 style="margin:0">Order Management</h4><div class="orders-tools"><select id="orderFilter"><option value="all">All Orders</option><option value="pending">Pending</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><button id="refreshOrders" type="button">↻ Refresh</button></div></div>
-    <p class="hint">নতুন অর্ডার এখানে দেখাবে। Status ও Payment Status বদলে Save করুন।</p>
+    <div class="orders-head"><h4 style="margin:0">Daily Orders</h4><div class="orders-tools"><input id="orderDate" type="date" aria-label="অর্ডারের তারিখ" style="border:1px solid #dce2ea;border-radius:9px;padding:8px;max-width:145px"><select id="orderFilter"><option value="all">All Orders</option><option value="pending">Pending</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><button id="refreshOrders" type="button">↻ Refresh</button></div></div>
+    <p class="hint">ক্যালেন্ডার থেকে তারিখ বেছে নিন—শুধু সেই দিনের অর্ডার দেখাবে।</p>
+    <div id="orderDaySummary" class="order-meta"></div>
     <div id="adminOrders"><div class="orders-empty">অর্ডার লোড হচ্ছে...</div></div>
    </section>
   </div>
@@ -199,6 +200,7 @@ async function loadAdminFoods(){
  $('adminFoods').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteFood(b.dataset.delete));
 }
 let adminOrders=[],orderFilter='all';
+function localDateInputValue(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
 function orderStatusLabel(s){return ({pending:'Pending',accepted:'Accepted',preparing:'Preparing',ready:'Ready',completed:'Completed',cancelled:'Cancelled'})[s]||s}
 function orderTypeLabel(s){return ({dine_in:'Dine In',takeaway:'Takeaway',delivery:'Home Delivery'})[s]||s}
 function paymentLabel(s){return ({pending:'Pending',paid:'Paid',refunded:'Refunded'})[s]||s}
@@ -206,13 +208,16 @@ function paymentMethodLabel(s){return ({cash:'Cash',upi:'UPI',other:'Other',cod:
 async function loadAdminOrders(){
  if(!isAdmin)return;
  $('adminOrders').innerHTML='<div class="orders-empty">অর্ডার লোড হচ্ছে...</div>';
- const {data,error}=await db.from('orders').select('id,table_id,customer_name,customer_phone,order_type,status,payment_method,payment_status,notes,subtotal,grand_total,created_at,delivery_address,restaurant_tables(table_code),order_items(item_name,unit_price,quantity,line_total)').order('created_at',{ascending:false}).limit(100);
+ const selected=$('orderDate').value||localDateInputValue();$('orderDate').value=selected;
+ const parts=selected.split('-').map(Number);const start=new Date(parts[0],parts[1]-1,parts[2]);const end=new Date(parts[0],parts[1]-1,parts[2]+1);
+ const {data,error}=await db.from('orders').select('id,table_id,customer_name,customer_phone,order_type,status,payment_method,payment_status,notes,subtotal,grand_total,created_at,delivery_address,restaurant_tables(table_code),order_items(item_name,unit_price,quantity,line_total)').gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).order('created_at',{ascending:false});
  if(error){$('adminOrders').innerHTML='<div class="orders-empty">অর্ডার দেখা যাচ্ছে না: '+esc(error.message)+'</div>';return}
  adminOrders=data||[];renderAdminOrders();
 }
 function renderAdminOrders(){
  const list=adminOrders.filter(o=>orderFilter==='all'||(orderFilter==='active'?['accepted','preparing','ready'].includes(o.status):o.status===orderFilter));
- if(!list.length){$('adminOrders').innerHTML='<div class="orders-empty">এই বিভাগে কোনো অর্ডার নেই।</div>';return}
+ const total=list.reduce((sum,o)=>sum+Number(o.grand_total||0),0);$('orderDaySummary').textContent='এই দিনে '+list.length+'টি অর্ডার · মোট '+money(total);
+ if(!list.length){$('adminOrders').innerHTML='<div class="orders-empty">এই তারিখে কোনো অর্ডার নেই।</div>';return}
  $('adminOrders').innerHTML=list.map(o=>{
   const table=Array.isArray(o.restaurant_tables)?o.restaurant_tables[0]:o.restaurant_tables;
   const items=Array.isArray(o.order_items)?o.order_items:[];
@@ -234,6 +239,7 @@ async function saveOrderUpdate(id){
  const order=adminOrders.find(o=>o.id===id);if(order){order.status=status;order.payment_status=payment_status}
  renderAdminOrders();
 }
+$('orderDate').onchange=loadAdminOrders;
 $('orderFilter').onchange=()=>{orderFilter=$('orderFilter').value;renderAdminOrders()};
 $('refreshOrders').onclick=loadAdminOrders;
 async function toggleFoodAvailability(id){
