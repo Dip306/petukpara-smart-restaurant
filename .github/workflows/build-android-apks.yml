@@ -53,10 +53,18 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Prepare Petukpara app icon from the approved logo
+      - name: Prepare all Android icon source assets
         run: |
           mkdir -p assets
-          node -e "const sharp=require('sharp'); sharp('IMG_20261215_234610.jpg').resize(1024,1024,{fit:'contain',background:'#101827'}).png().toFile('assets/icon-only.png').then(()=>sharp('IMG_20261215_234610.jpg').resize(1024,1024,{fit:'contain',background:'#101827'}).png().toFile('assets/icon-foreground.png'))"
+          node <<'NODE'
+          const sharp = require('sharp');
+          const logo = 'IMG_20261215_234610.jpg';
+          (async () => {
+            await sharp(logo).resize(1024, 1024, { fit: 'contain', background: '#101827' }).png().toFile('assets/icon-only.png');
+            await sharp(logo).resize(1024, 1024, { fit: 'contain', background: { r: 16, g: 24, b: 39, alpha: 0 } }).png().toFile('assets/icon-foreground.png');
+            await sharp({ create: { width: 1024, height: 1024, channels: 4, background: '#101827' } }).png().toFile('assets/icon-background.png');
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
 
       - name: Generate Android launcher icons
         run: npx capacitor-assets generate --android
@@ -76,6 +84,11 @@ jobs:
 
       - name: Sync Android
         run: npx cap sync android
+
+      - name: Verify launcher icon resources exist
+        run: |
+          test -n "$(find android/app/src/main/res -type f \( -name 'ic_launcher.png' -o -name 'ic_launcher_foreground.png' \) -print -quit)"
+          find android/app/src/main/res -type f | grep -E 'mipmap|drawable.*ic_launcher' | sort
 
       - name: Build installable debug APK
         working-directory: android
