@@ -95,7 +95,7 @@ body.admin-page #loginOverlay{z-index:30}
    <p class="hint">ছবি আপলোড হবে menu-images Storage bucket-এ।</p><h4>Existing foods</h4><div id="adminFoods"></div>
    </section>
    <section class="orders-admin admin-tab-panel" id="adminOrdersSection">
-    <div class="orders-head"><h4 style="margin:0">Daily Orders</h4><div class="orders-tools"><input id="orderDate" type="date" aria-label="অর্ডারের তারিখ" style="border:1px solid #dce2ea;border-radius:9px;padding:8px;max-width:145px"><select id="orderFilter"><option value="all">All Orders</option><option value="pending">Pending</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><button id="refreshOrders" type="button">↻ Refresh</button></div></div>
+    <div class="orders-head"><h4 style="margin:0">Daily Orders</h4><div class="orders-tools"><input id="orderDate" type="date" aria-label="অর্ডারের তারিখ" style="border:1px solid #dce2ea;border-radius:9px;padding:8px;max-width:145px"><select id="orderFilter"><option value="all">All Status</option><option value="pending">Pending</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><select id="orderTypeFilter"><option value="all">All Types</option><option value="delivery">Online Delivery</option><option value="dine_in">Dine In / Table</option><option value="takeaway">Takeaway / Parcel</option></select><button id="refreshOrders" type="button">↻ Refresh</button></div></div>
     <p class="hint">ক্যালেন্ডার থেকে তারিখ বেছে নিন—শুধু সেই দিনের অর্ডার দেখাবে।</p>
     <div id="orderDaySummary" class="order-meta"></div>
     <div id="adminOrders"><div class="orders-empty">অর্ডার লোড হচ্ছে...</div></div>
@@ -235,7 +235,7 @@ async function loadAdminFoods(){
  $('adminFoods').querySelectorAll('[data-availability]').forEach(b=>b.onclick=()=>toggleFoodAvailability(b.dataset.availability));
  $('adminFoods').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteFood(b.dataset.delete));
 }
-let adminOrders=[],orderFilter='all';
+let adminOrders=[],orderFilter='all',orderTypeFilter='all';
 function localDateInputValue(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
 function orderStatusLabel(s){return ({pending:'Pending',accepted:'Accepted',preparing:'Preparing',ready:'Ready',completed:'Completed',cancelled:'Cancelled'})[s]||s}
 function orderTypeLabel(s){return ({dine_in:'Dine In',takeaway:'Takeaway',delivery:'Home Delivery'})[s]||s}
@@ -277,7 +277,7 @@ async function loadAdminOrders(){
  adminOrders=data||[];renderAdminOrders();
 }
 function renderAdminOrders(){
- const list=adminOrders.filter(o=>orderFilter==='all'||(orderFilter==='active'?['accepted','preparing','ready'].includes(o.status):o.status===orderFilter));
+ const list=adminOrders.filter(o=>(orderFilter==='all'||(orderFilter==='active'?['accepted','preparing','ready'].includes(o.status):o.status===orderFilter))&&(orderTypeFilter==='all'||o.order_type===orderTypeFilter));
  const total=list.reduce((sum,o)=>sum+Number(o.grand_total||0),0);$('orderDaySummary').textContent='এই দিনে '+list.length+'টি অর্ডার · মোট '+money(total);
  if(!list.length){$('adminOrders').innerHTML='<div class="orders-empty">এই তারিখে কোনো অর্ডার নেই।</div>';return}
  $('adminOrders').innerHTML=list.map(o=>{
@@ -287,22 +287,39 @@ function renderAdminOrders(){
   const itemHtml=items.map(i=>esc(i.item_name)+' × '+Number(i.quantity)+' — '+money(i.line_total)).join('<br>');
   const contact=o.customer_phone?'<a href="tel:'+esc(o.customer_phone)+'">'+esc(o.customer_phone)+'</a>':'Phone not provided';
   const location=o.order_type==='dine_in'?'Table: '+esc(table?.table_code||'—'):(o.delivery_address?'Address: '+esc(o.delivery_address):'');
-  return '<article class="order-card"><div class="order-top"><div><div class="order-id">ORDER · '+esc(o.id.slice(0,8).toUpperCase())+'</div><div class="order-meta">'+esc(dt)+'</div></div><div class="order-total">'+money(o.grand_total)+'</div></div><div class="order-meta"><b>'+esc(o.customer_name||'Customer')+'</b> · '+esc(orderTypeLabel(o.order_type))+'<br>'+contact+(location?'<br>'+location:'')+'<br>Payment: '+esc(paymentMethodLabel(o.payment_method))+'</div><div class="order-items">'+(itemHtml||'No item details')+'</div>'+(o.notes?'<div class="order-meta">Note: '+esc(o.notes)+'</div>':'')+'<div class="order-controls"><div><label>Order Status</label><select data-order-status="'+o.id+'">'+['pending','accepted','preparing','ready','completed','cancelled'].map(s=>'<option value="'+s+'" '+(o.status===s?'selected':'')+'>'+orderStatusLabel(s)+'</option>').join('')+'</select></div><div><label>Payment Status</label><select data-payment-status="'+o.id+'">'+['pending','paid','refunded'].map(s=>'<option value="'+s+'" '+(o.payment_status===s?'selected':'')+'>'+paymentLabel(s)+'</option>').join('')+'</select></div><button class="order-save" data-order-save="'+o.id+'">Save</button></div></article>';
+  return '<article class="order-card"><div class="order-top"><div><div class="order-id">ORDER · '+esc(o.id.slice(0,8).toUpperCase())+'</div><div class="order-meta">'+esc(dt)+'</div></div><div class="order-total">'+money(o.grand_total)+'</div></div><div class="order-meta"><b>'+esc(o.customer_name||'Customer')+'</b> · '+esc(orderTypeLabel(o.order_type))+'<br>'+contact+(location?'<br>'+location:'')+'<br>Payment: '+esc(paymentMethodLabel(o.payment_method))+'</div><div class="order-items">'+(itemHtml||'No item details')+'</div>'+(o.notes?'<div class="order-meta">Note: '+esc(o.notes)+'</div>':'')+'<div class="order-controls"><div><label>Order Status</label><select data-order-status="'+o.id+'">'+['pending','accepted','preparing','ready','completed','cancelled'].map(s=>'<option value="'+s+'" '+(o.status===s?'selected':'')+'>'+orderStatusLabel(s)+'</option>').join('')+'</select></div><div><label>Payment Method</label><select data-payment-method="'+o.id+'">'+['cash','upi','cod','other'].map(s=>'<option value="'+s+'" '+(o.payment_method===s?'selected':'')+'>'+paymentMethodLabel(s)+'</option>').join('')+'</select></div><div><label>Payment Status</label><select data-payment-status="'+o.id+'">'+['pending','paid','refunded'].map(s=>'<option value="'+s+'" '+(o.payment_status===s?'selected':'')+'>'+paymentLabel(s)+'</option>').join('')+'</select></div><button class="order-save" data-order-save="'+o.id+'">Save</button><button type="button" class="order-save" data-order-print="'+o.id+'">🖨 Print Bill</button></div></article>';
  }).join('');
  $('adminOrders').querySelectorAll('[data-order-save]').forEach(b=>b.onclick=()=>saveOrderUpdate(b.dataset.orderSave));
+ $('adminOrders').querySelectorAll('[data-order-print]').forEach(b=>b.onclick=()=>printOrderBill(b.dataset.orderPrint));
+}
+function printOrderBill(id){
+ const o=adminOrders.find(x=>x.id===id);if(!o)return;
+ const t=Array.isArray(o.restaurant_tables)?o.restaurant_tables[0]:o.restaurant_tables;
+ const items=Array.isArray(o.order_items)?o.order_items:[];
+ const rows=items.map(i=>'<tr><td>'+esc(i.item_name)+'</td><td>'+Number(i.quantity)+'</td><td>'+money(i.unit_price)+'</td><td>'+money(i.line_total)+'</td></tr>').join('');
+ const date=new Date(o.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+ const place=o.order_type==='dine_in'?'Table: '+esc(t?.table_code||'—'):(o.order_type==='delivery'?'Home Delivery':'Takeaway / Parcel');
+ const w=window.open('','_blank','width=420,height=700');if(!w){alert('Print window blocked. Browser popup allow করুন।');return}
+ const html=['<!doctype html><html><head><meta charset="utf-8"><title>Petukpara Bill</title><style>@page{size:58mm auto;margin:2mm}body{font:12px Arial,sans-serif;width:54mm;margin:0 auto;color:#111}h2{text-align:center;font-size:17px}table{width:100%;border-collapse:collapse;font-size:11px}td,th{padding:4px 1px;text-align:left;border-bottom:1px dotted #aaa}.center{text-align:center}.total{text-align:right;font-weight:bold;font-size:15px}</style></head><body>',
+ '<h2>পেটুকপাড়া</h2><p class="center">Chinese & Indian Restaurant<br>বেলতলী বাজার, গোসাবা</p><hr>',
+ '<p>Bill: '+esc(o.id.slice(0,8).toUpperCase())+'<br>Date: '+esc(date)+'<br>'+place+'<br>Name: '+esc(o.customer_name||'Customer')+'</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amt</th></tr>'+rows+'</table>',
+ '<p>Subtotal: '+money(o.subtotal)+'</p><p class="total">Total: '+money(o.grand_total)+'</p><p>Payment: '+esc(paymentMethodLabel(o.payment_method))+' · '+esc(paymentLabel(o.payment_status))+'</p><hr><p class="center">Thank you! Visit Again.</p><script>window.onload=function(){window.print()}<\/script></body></html>'].join('');
+ w.document.write(html);w.document.close();
 }
 async function saveOrderUpdate(id){
  if(!isAdmin)return;
  const status=$('adminOrders').querySelector('[data-order-status="'+id+'"]').value;
  const payment_status=$('adminOrders').querySelector('[data-payment-status="'+id+'"]').value;
+ const payment_method=$('adminOrders').querySelector('[data-payment-method="'+id+'"]').value;
  const b=$('adminOrders').querySelector('[data-order-save="'+id+'"]');b.disabled=true;b.textContent='Saving...';
- const {error}=await db.from('orders').update({status,payment_status}).eq('id',id);
+ const {error}=await db.from('orders').update({status,payment_status,payment_method}).eq('id',id);
  if(error){alert('অর্ডার আপডেট হয়নি: '+error.message);b.disabled=false;b.textContent='Save';return}
- const order=adminOrders.find(o=>o.id===id);if(order){order.status=status;order.payment_status=payment_status}
+ const order=adminOrders.find(o=>o.id===id);if(order){order.status=status;order.payment_status=payment_status;order.payment_method=payment_method}
  renderAdminOrders();
 }
 $('orderDate').onchange=loadAdminOrders;
 $('orderFilter').onchange=()=>{orderFilter=$('orderFilter').value;renderAdminOrders()};
+$('orderTypeFilter').onchange=()=>{orderTypeFilter=$('orderTypeFilter').value;renderAdminOrders()};
 $('refreshOrders').onclick=loadAdminOrders;
 async function toggleFoodAvailability(id){
  if(!isAdmin)return;
