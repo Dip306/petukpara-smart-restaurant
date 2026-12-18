@@ -27,6 +27,7 @@ header{background:linear-gradient(180deg,#06142f 0%,#071b3c 58%,#f3b900 58%,#f3b
 @media(max-width:650px){.hero-banner>img{height:auto;aspect-ratio:8/3;object-fit:contain}.banner-search-cover{left:0;right:0}.nav{align-items:flex-start;flex-direction:column}.navlinks{width:100%;justify-content:space-between;gap:2px}.navlinks button{font-size:11px;padding:7px 4px}.brand h1{font-size:21px}.hero{grid-template-columns:1fr;min-height:205px;padding:20px 14px 14px}.hero:after{right:0;top:20%;font-size:78px;opacity:.55}.hero-side{grid-column:1}.info{font-size:12px}.food-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo{height:125px}.food-info{padding:9px;min-height:130px}.food-name{font-size:12px}.price{font-size:17px}.add{font-size:11px;padding:7px 9px}.heading h3{font-size:24px}.cart-bar{border-radius:18px;padding:10px 12px}.cart-bar button{font-size:13px;padding:10px 14px}}
 @media(min-width:651px){.hero{min-height:290px;padding:28px 32px}.hero-side{grid-column:1/-1}.main{padding:26px 20px}.food-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.photo{height:210px}.food-info{padding:14px}.food-name{font-size:17px}}
 
+.orders-admin{margin-top:26px;border-top:2px solid #f0d28c;padding-top:18px}.orders-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.orders-tools{display:flex;gap:8px;align-items:center}.orders-tools select,.orders-tools button{border:1px solid #dce2ea;border-radius:9px;background:#fff;padding:8px 10px;font-weight:700}.order-card{border:1px solid #e4e8ef;border-radius:14px;padding:13px;margin:10px 0;background:#fff}.order-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.order-id{font:700 12px Poppins,sans-serif;color:#1b2d48}.order-total{font:800 18px Poppins,sans-serif;color:#b97914}.order-meta{font-size:13px;color:#566176;line-height:1.65;margin:7px 0}.order-items{background:#f7f8fa;border-radius:9px;padding:8px 10px;font-size:13px;line-height:1.7}.order-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px;align-items:end}.order-controls label{font-size:11px;color:#667085;display:block;margin-bottom:4px}.order-controls select{width:100%;padding:9px;border:1px solid #dce2ea;border-radius:9px;background:#fff}.order-save{border:0;border-radius:9px;background:#071b3c;color:#ffd21b;padding:10px 13px;font-weight:800}.orders-empty{padding:18px;text-align:center;background:#f7f8fa;border-radius:12px;color:#667085}@media(max-width:520px){.order-controls{grid-template-columns:1fr 1fr}.order-save{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -68,6 +69,11 @@ header{background:linear-gradient(180deg,#06142f 0%,#071b3c 58%,#f3b900 58%,#f3b
    </div>
    <div class="admin-actions"><button id="saveFood">Save Food</button><button id="resetFood">Clear</button><button id="logout">Logout</button></div>
    <p class="hint">ছবি আপলোড হবে menu-images Storage bucket-এ।</p><h4>Existing foods</h4><div id="adminFoods"></div>
+   <section class="orders-admin">
+    <div class="orders-head"><h4 style="margin:0">Order Management</h4><div class="orders-tools"><select id="orderFilter"><option value="all">All Orders</option><option value="pending">Pending</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><button id="refreshOrders" type="button">↻ Refresh</button></div></div>
+    <p class="hint">নতুন অর্ডার এখানে দেখাবে। Status ও Payment Status বদলে Save করুন।</p>
+    <div id="adminOrders"><div class="orders-empty">অর্ডার লোড হচ্ছে...</div></div>
+   </section>
   </div>
  </section>
 </main>
@@ -180,7 +186,7 @@ async function adminLogin(){
  if(error){$('loginMsg').textContent=error.message;$('loginBtn').disabled=false;return}
  const {data:profile,error:pe}=await db.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
  if(pe||!profile){await db.auth.signOut();$('loginMsg').textContent='এই account-এ Admin permission নেই।';$('loginBtn').disabled=false;return}
- isAdmin=true;$('loginOverlay').classList.remove('show');$('adminBox').classList.add('show');$('adminStatus').textContent='Admin verified. You are signed in.';$('adminForm').classList.remove('hide');$('adminOpen').textContent='ADMIN PANEL';await loadAdminFoods();$('loginBtn').disabled=false;
+ isAdmin=true;$('loginOverlay').classList.remove('show');$('adminBox').classList.add('show');$('adminStatus').textContent='Admin verified. You are signed in.';$('adminForm').classList.remove('hide');$('adminOpen').textContent='ADMIN PANEL';await loadAdminFoods();await loadAdminOrders();$('loginBtn').disabled=false;
 }
 function renderAdminCategory(){$('aCat').innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.name_en||c.name_bn)}</option>`).join('')}
 async function loadAdminFoods(){
@@ -192,6 +198,44 @@ async function loadAdminFoods(){
  $('adminFoods').querySelectorAll('[data-availability]').forEach(b=>b.onclick=()=>toggleFoodAvailability(b.dataset.availability));
  $('adminFoods').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteFood(b.dataset.delete));
 }
+let adminOrders=[],orderFilter='all';
+function orderStatusLabel(s){return ({pending:'Pending',accepted:'Accepted',preparing:'Preparing',ready:'Ready',completed:'Completed',cancelled:'Cancelled'})[s]||s}
+function orderTypeLabel(s){return ({dine_in:'Dine In',takeaway:'Takeaway',delivery:'Home Delivery'})[s]||s}
+function paymentLabel(s){return ({pending:'Pending',paid:'Paid',refunded:'Refunded'})[s]||s}
+function paymentMethodLabel(s){return ({cash:'Cash',upi:'UPI',other:'Other',cod:'Cash on Delivery'})[s]||s||'—'}
+async function loadAdminOrders(){
+ if(!isAdmin)return;
+ $('adminOrders').innerHTML='<div class="orders-empty">অর্ডার লোড হচ্ছে...</div>';
+ const {data,error}=await db.from('orders').select('id,table_id,customer_name,customer_phone,order_type,status,payment_method,payment_status,notes,subtotal,grand_total,created_at,delivery_address,restaurant_tables(table_code),order_items(item_name,unit_price,quantity,line_total)').order('created_at',{ascending:false}).limit(100);
+ if(error){$('adminOrders').innerHTML='<div class="orders-empty">অর্ডার দেখা যাচ্ছে না: '+esc(error.message)+'</div>';return}
+ adminOrders=data||[];renderAdminOrders();
+}
+function renderAdminOrders(){
+ const list=adminOrders.filter(o=>orderFilter==='all'||(orderFilter==='active'?['accepted','preparing','ready'].includes(o.status):o.status===orderFilter));
+ if(!list.length){$('adminOrders').innerHTML='<div class="orders-empty">এই বিভাগে কোনো অর্ডার নেই।</div>';return}
+ $('adminOrders').innerHTML=list.map(o=>{
+  const table=Array.isArray(o.restaurant_tables)?o.restaurant_tables[0]:o.restaurant_tables;
+  const items=Array.isArray(o.order_items)?o.order_items:[];
+  const dt=new Date(o.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+  const itemHtml=items.map(i=>esc(i.item_name)+' × '+Number(i.quantity)+' — '+money(i.line_total)).join('<br>');
+  const contact=o.customer_phone?'<a href="tel:'+esc(o.customer_phone)+'">'+esc(o.customer_phone)+'</a>':'Phone not provided';
+  const location=o.order_type==='dine_in'?'Table: '+esc(table?.table_code||'—'):(o.delivery_address?'Address: '+esc(o.delivery_address):'');
+  return '<article class="order-card"><div class="order-top"><div><div class="order-id">ORDER · '+esc(o.id.slice(0,8).toUpperCase())+'</div><div class="order-meta">'+esc(dt)+'</div></div><div class="order-total">'+money(o.grand_total)+'</div></div><div class="order-meta"><b>'+esc(o.customer_name||'Customer')+'</b> · '+esc(orderTypeLabel(o.order_type))+'<br>'+contact+(location?'<br>'+location:'')+'<br>Payment: '+esc(paymentMethodLabel(o.payment_method))+'</div><div class="order-items">'+(itemHtml||'No item details')+'</div>'+(o.notes?'<div class="order-meta">Note: '+esc(o.notes)+'</div>':'')+'<div class="order-controls"><div><label>Order Status</label><select data-order-status="'+o.id+'">'+['pending','accepted','preparing','ready','completed','cancelled'].map(s=>'<option value="'+s+'" '+(o.status===s?'selected':'')+'>'+orderStatusLabel(s)+'</option>').join('')+'</select></div><div><label>Payment Status</label><select data-payment-status="'+o.id+'">'+['pending','paid','refunded'].map(s=>'<option value="'+s+'" '+(o.payment_status===s?'selected':'')+'>'+paymentLabel(s)+'</option>').join('')+'</select></div><button class="order-save" data-order-save="'+o.id+'">Save</button></div></article>';
+ }).join('');
+ $('adminOrders').querySelectorAll('[data-order-save]').forEach(b=>b.onclick=()=>saveOrderUpdate(b.dataset.orderSave));
+}
+async function saveOrderUpdate(id){
+ if(!isAdmin)return;
+ const status=$('adminOrders').querySelector('[data-order-status="'+id+'"]').value;
+ const payment_status=$('adminOrders').querySelector('[data-payment-status="'+id+'"]').value;
+ const b=$('adminOrders').querySelector('[data-order-save="'+id+'"]');b.disabled=true;b.textContent='Saving...';
+ const {error}=await db.from('orders').update({status,payment_status}).eq('id',id);
+ if(error){alert('অর্ডার আপডেট হয়নি: '+error.message);b.disabled=false;b.textContent='Save';return}
+ const order=adminOrders.find(o=>o.id===id);if(order){order.status=status;order.payment_status=payment_status}
+ renderAdminOrders();
+}
+$('orderFilter').onchange=()=>{orderFilter=$('orderFilter').value;renderAdminOrders()};
+$('refreshOrders').onclick=loadAdminOrders;
 async function toggleFoodAvailability(id){
  if(!isAdmin)return;
  const food=adminFoods.find(f=>String(f.id)===String(id));if(!food)return;
@@ -225,7 +269,7 @@ $('saveFood').onclick=async()=>{
  if(result.error){alert('Save হয়নি: '+result.error.message);return}
  alert('খাবার সংরক্ষণ হয়েছে।');$('resetFood').click();await loadMenu();await loadAdminFoods();
 };
-$('logout').onclick=async()=>{await db.auth.signOut();isAdmin=false;$('adminBox').classList.remove('show');$('adminOpen').textContent='ADMIN LOGIN'};
+$('logout').onclick=async()=>{await db.auth.signOut();isAdmin=false;adminOrders=[];$('adminForm').classList.add('hide');$('adminBox').classList.remove('show');$('adminOpen').textContent='ADMIN LOGIN'};
 loadMenu();renderCartBar();
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/petukpara-smart-restaurant/sw.js').catch(e=>console.log('Service Worker Error:',e)))}
 </script>
