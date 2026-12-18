@@ -5,6 +5,10 @@ on:
   push:
     paths:
       - "package.json"
+      - "icon-512.png"
+      - "index.html"
+      - "admin.html"
+      - "manifest.webmanifest"
       - "capacitor.config.json"
       - ".github/workflows/build-android-apks.yml"
 
