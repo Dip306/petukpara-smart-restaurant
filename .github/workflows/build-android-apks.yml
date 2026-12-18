@@ -48,6 +48,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Prepare Petukpara app icon
+        run: |
+          mkdir -p assets
+          node -e "require('sharp')('icon-512.png').resize(1024,1024,{fit:'contain',background:'#101827'}).png().toFile('assets/icon-only.png').then(()=>require('sharp')('icon-512.png').resize(1024,1024,{fit:'contain',background:'#101827'}).png().toFile('assets/icon-foreground.png'))"
+      - name: Generate Android launcher icons
+        run: npx capacitor-assets generate --android
+
       - name: Configure app variant
         env:
           APP_ID: ${{ matrix.app_id }}
