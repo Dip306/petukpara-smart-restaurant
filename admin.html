@@ -27,6 +27,12 @@ header{background:linear-gradient(180deg,#06142f 0%,#071b3c 58%,#f3b900 58%,#f3b
 @media(max-width:650px){.hero-banner>img{height:auto;aspect-ratio:8/3;object-fit:contain}.banner-search-cover{left:0;right:0}.nav{align-items:flex-start;flex-direction:column}.navlinks{width:100%;justify-content:space-between;gap:2px}.navlinks button{font-size:11px;padding:7px 4px}.brand h1{font-size:21px}.hero{grid-template-columns:1fr;min-height:205px;padding:20px 14px 14px}.hero:after{right:0;top:20%;font-size:78px;opacity:.55}.hero-side{grid-column:1}.info{font-size:12px}.food-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo{height:125px}.food-info{padding:9px;min-height:130px}.food-name{font-size:12px}.price{font-size:17px}.add{font-size:11px;padding:7px 9px}.heading h3{font-size:24px}.cart-bar{border-radius:18px;padding:10px 12px}.cart-bar button{font-size:13px;padding:10px 14px}}
 @media(min-width:651px){.hero{min-height:290px;padding:28px 32px}.hero-side{grid-column:1/-1}.main{padding:26px 20px}.food-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.photo{height:210px}.food-info{padding:14px}.food-name{font-size:17px}}
 
+.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0;padding-bottom:13px;border-bottom:1px solid #e7eaf0}
+.admin-tab{flex:1;min-width:110px;border:1px solid #dce2ea;border-radius:11px;background:#f6f7fa;color:#25324a;padding:12px 9px;font-weight:800}
+.admin-tab.active{background:#101d36;color:#ffd21b;border-color:#d6a323}
+.customer-card{border:1px solid #e4e8ef;border-radius:13px;padding:13px;margin:9px 0;background:#fff}
+.customer-card strong{font-size:16px}.customer-card .customer-meta{font-size:13px;color:#566176;line-height:1.7;margin-top:5px}
+.customer-card a{color:#087a4b;font-weight:700}
 .orders-admin{margin-top:26px;border-top:2px solid #f0d28c;padding-top:18px}.orders-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.orders-tools{display:flex;gap:8px;align-items:center}.orders-tools select,.orders-tools button{border:1px solid #dce2ea;border-radius:9px;background:#fff;padding:8px 10px;font-weight:700}.order-card{border:1px solid #e4e8ef;border-radius:14px;padding:13px;margin:10px 0;background:#fff}.order-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.order-id{font:700 12px Poppins,sans-serif;color:#1b2d48}.order-total{font:800 18px Poppins,sans-serif;color:#b97914}.order-meta{font-size:13px;color:#566176;line-height:1.65;margin:7px 0}.order-items{background:#f7f8fa;border-radius:9px;padding:8px 10px;font-size:13px;line-height:1.7}.order-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px;align-items:end}.order-controls label{font-size:11px;color:#667085;display:block;margin-bottom:4px}.order-controls select{width:100%;padding:9px;border:1px solid #dce2ea;border-radius:9px;background:#fff}.order-save{border:0;border-radius:9px;background:#071b3c;color:#ffd21b;padding:10px 13px;font-weight:800}.orders-empty{padding:18px;text-align:center;background:#f7f8fa;border-radius:12px;color:#667085}@media(max-width:520px){.order-controls{grid-template-columns:1fr 1fr}.order-save{grid-column:1/-1}}
 
 /* Separate admin page */
@@ -70,6 +76,12 @@ body.admin-page #loginOverlay{z-index:30}
   <div class="sheet-head"><h3>Admin Panel</h3><button class="close" id="adminClose">×</button></div>
   <p class="admin-status" id="adminStatus">Admin verification...</p>
   <div id="adminForm" class="hide">
+   <nav class="admin-tabs" aria-label="Admin sections">
+    <button type="button" class="admin-tab active" data-admin-tab="menu">🍽 Menu Management</button>
+    <button type="button" class="admin-tab" data-admin-tab="orders">🧾 Orders</button>
+    <button type="button" class="admin-tab" data-admin-tab="customers">👥 Customers</button>
+   </nav>
+   <section id="adminMenuSection" class="admin-tab-panel">
    <h4>খাবার যোগ / পরিবর্তন</h4>
    <div class="admin-grid">
     <div class="field"><label>English Name</label><input id="aEn" placeholder="Chicken Biryani"></div>
@@ -81,11 +93,19 @@ body.admin-page #loginOverlay{z-index:30}
    </div>
    <div class="admin-actions"><button id="saveFood">Save Food</button><button id="resetFood">Clear</button><button id="logout">Logout</button></div>
    <p class="hint">ছবি আপলোড হবে menu-images Storage bucket-এ।</p><h4>Existing foods</h4><div id="adminFoods"></div>
-   <section class="orders-admin">
+   </section>
+   <section class="orders-admin admin-tab-panel hide" id="adminOrdersSection">
     <div class="orders-head"><h4 style="margin:0">Daily Orders</h4><div class="orders-tools"><input id="orderDate" type="date" aria-label="অর্ডারের তারিখ" style="border:1px solid #dce2ea;border-radius:9px;padding:8px;max-width:145px"><select id="orderFilter"><option value="all">All Orders</option><option value="pending">Pending</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><button id="refreshOrders" type="button">↻ Refresh</button></div></div>
     <p class="hint">ক্যালেন্ডার থেকে তারিখ বেছে নিন—শুধু সেই দিনের অর্ডার দেখাবে।</p>
     <div id="orderDaySummary" class="order-meta"></div>
     <div id="adminOrders"><div class="orders-empty">অর্ডার লোড হচ্ছে...</div></div>
+   </section>
+   <section class="admin-tab-panel hide" id="adminCustomersSection">
+    <div class="orders-head"><h4 style="margin:0">কারা কারা অর্ডার করেছেন</h4><button type="button" class="edit-btn" id="refreshCustomers">↻ Refresh</button></div>
+    <p class="hint">সব দিনের গ্রাহক এখানে দেখা যাবে। তারিখ বেছে নির্দিষ্ট দিনের অর্ডার থেকেও গ্রাহক খুঁজতে পারবেন।</p>
+    <div class="orders-tools" style="margin:12px 0"><label for="customerDate">অর্ডারের তারিখ:</label><input id="customerDate" type="date" aria-label="গ্রাহকের অর্ডারের তারিখ" style="border:1px solid #dce2ea;border-radius:9px;padding:8px"><button type="button" id="clearCustomerDate">সব দিনের গ্রাহক</button></div>
+    <div id="customerSummary" class="order-meta"></div>
+    <div id="adminCustomers"><div class="orders-empty">গ্রাহকের তথ্য লোড হচ্ছে...</div></div>
    </section>
   </div>
  </section>
@@ -202,6 +222,12 @@ async function adminLogin(){
  isAdmin=true;$('loginOverlay').classList.remove('show');$('adminBox').classList.add('show');$('adminStatus').textContent='Admin verified. You are signed in.';$('adminForm').classList.remove('hide');$('adminOpen').textContent='ADMIN PANEL';await loadAdminFoods();await loadAdminOrders();$('loginBtn').disabled=false;
 }
 function renderAdminCategory(){$('aCat').innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.name_en||c.name_bn)}</option>`).join('')}
+function showAdminTab(name){
+ document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
+ ['menu','orders','customers'].forEach(k=>$('admin'+k[0].toUpperCase()+k.slice(1)+'Section').classList.toggle('hide',k!==name));
+ if(name==='customers')loadCustomers();
+}
+document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>showAdminTab(b.dataset.adminTab)));
 async function loadAdminFoods(){
  const {data,error}=await db.from('menu_items').select('id,name_en,name_bn,price,is_available,category_id,image_url').order('name_en');
  if(error){$('adminFoods').textContent=error.message;return}
@@ -217,6 +243,32 @@ function orderStatusLabel(s){return ({pending:'Pending',accepted:'Accepted',prep
 function orderTypeLabel(s){return ({dine_in:'Dine In',takeaway:'Takeaway',delivery:'Home Delivery'})[s]||s}
 function paymentLabel(s){return ({pending:'Pending',paid:'Paid',refunded:'Refunded'})[s]||s}
 function paymentMethodLabel(s){return ({cash:'Cash',upi:'UPI',other:'Other',cod:'Cash on Delivery'})[s]||s||'—'}
+async function loadCustomers(){
+ if(!isAdmin)return;
+ $('adminCustomers').innerHTML='<div class="orders-empty">গ্রাহকের তথ্য লোড হচ্ছে...</div>';
+ const selected=$('customerDate').value;
+ let query=db.from('orders').select('customer_name,customer_phone,order_type,grand_total,created_at,delivery_address').order('created_at',{ascending:false});
+ if(selected){
+  const p=selected.split('-').map(Number),start=new Date(p[0],p[1]-1,p[2]),end=new Date(p[0],p[1]-1,p[2]+1);
+  query=query.gte('created_at',start.toISOString()).lt('created_at',end.toISOString());
+ }
+ const {data,error}=await query;
+ if(error){$('adminCustomers').innerHTML='<div class="orders-empty">গ্রাহকের তথ্য দেখা যাচ্ছে না: '+esc(error.message)+'</div>';return}
+ const grouped=new Map();
+ (data||[]).forEach(o=>{
+  const key=(o.customer_phone||o.customer_name||'unknown').trim().toLowerCase();
+  if(!grouped.has(key))grouped.set(key,{name:o.customer_name||'Customer',phone:o.customer_phone||'',count:0,total:0,last:o.created_at,address:o.delivery_address||''});
+  const c=grouped.get(key);c.count++;c.total+=Number(o.grand_total||0);
+  if(new Date(o.created_at)>new Date(c.last)){c.last=o.created_at;c.name=o.customer_name||c.name;c.address=o.delivery_address||c.address}
+ });
+ const customers=[...grouped.values()].sort((a,b)=>new Date(b.last)-new Date(a.last));
+ $('customerSummary').textContent=(selected?'এই দিনে ':'সব দিনে ')+customers.length+' জন গ্রাহক · '+(data||[]).length+'টি অর্ডার';
+ if(!customers.length){$('adminCustomers').innerHTML='<div class="orders-empty">এই সময়ে কোনো গ্রাহক অর্ডার করেননি।</div>';return}
+ $('adminCustomers').innerHTML=customers.map(c=>'<article class="customer-card"><strong>'+esc(c.name)+'</strong><div class="customer-meta">'+(c.phone?'<a href="tel:'+esc(c.phone)+'">☎ '+esc(c.phone)+'</a>':'ফোন নম্বর নেই')+'<br>এই তালিকায় অর্ডার: <b>'+c.count+'</b> · মোট কেনাকাটা: <b>'+money(c.total)+'</b><br>সর্বশেষ অর্ডার: '+new Date(c.last).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+(c.address?'<br>সর্বশেষ ঠিকানা: '+esc(c.address):'')+'</div></article>').join('');
+}
+$('refreshCustomers').onclick=loadCustomers;
+$('customerDate').onchange=loadCustomers;
+$('clearCustomerDate').onclick=()=>{$('customerDate').value='';loadCustomers()};
 async function loadAdminOrders(){
  if(!isAdmin)return;
  $('adminOrders').innerHTML='<div class="orders-empty">অর্ডার লোড হচ্ছে...</div>';
