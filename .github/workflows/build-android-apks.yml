@@ -1,0 +1,82 @@
+name: Build Petukpara Android APKs
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "package.json"
+      - "capacitor.config.json"
+      - ".github/workflows/build-android-apks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.label }} APK
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Customer
+            app_id: in.petukpara.customer
+            app_name: Petukpara
+            start_url: https://dip306.github.io/petukpara-smart-restaurant/
+            artifact: petukpara-customer-apk
+          - label: Admin
+            app_id: in.petukpara.admin
+            app_name: Petukpara Admin
+            start_url: https://dip306.github.io/petukpara-smart-restaurant/admin.html
+            artifact: petukpara-admin-apk
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Configure app variant
+        env:
+          APP_ID: ${{ matrix.app_id }}
+          APP_NAME: ${{ matrix.app_name }}
+          START_URL: ${{ matrix.start_url }}
+        run: |
+          node -e "const fs=require('fs'); const c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8')); c.appId=process.env.APP_ID; c.appName=process.env.APP_NAME; c.server.url=process.env.START_URL; fs.writeFileSync('capacitor.config.json', JSON.stringify(c,null,2));"
+          mkdir -p www
+          printf '<!doctype html><html><head><meta http-equiv="refresh" content="0;url=%s"></head><body>Opening Petukpara…</body></html>' "$START_URL" > www/index.html
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Sync Android
+        run: npx cap sync android
+
+      - name: Build installable debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Rename APK
+        env:
+          APK_NAME: ${{ matrix.artifact }}
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "${APK_NAME}.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}.apk
+          if-no-files-found: error
+          retention-days: 30
