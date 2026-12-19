@@ -353,7 +353,7 @@ function editFood(id){
 }
 $('resetFood').onclick=()=>{editingId=null;['aEn','aBn','aPrice','aUrl','aImage'].forEach(id=>$(id).value='')};
 function foodPhotoSlug(name){
- return String(name||'').toLowerCase().replace(/\\([^)]*\\)/g,' ').replace(/\\b(\\d+)\\s*(pc|pcs|piece|pieces|gm|gram)\\b/g,' ').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+ return String(name||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
 }
 $('bulkUploadBtn').onclick=async()=>{
  if(!isAdmin)return;
@@ -362,18 +362,17 @@ $('bulkUploadBtn').onclick=async()=>{
  if(!window.JSZip){alert('ZIP সুবিধা লোড হয়নি। ইন্টারনেট চালু রেখে পেজটি Refresh করুন।');return}
  btn.disabled=true;status.textContent='ZIP খোলা হচ্ছে...';
  try{
-  const zip=await JSZip.loadAsync(file),entries=Object.values(zip.files).filter(x=>!x.dir&&/\\.(jpe?g|png|webp)$/i.test(x.name));
+  const zip=await JSZip.loadAsync(file),entries=Object.values(zip.files).filter(x=>!x.dir&&/\.(jpe?g|png|webp)$/i.test(x.name));
   if(!entries.length)throw new Error('ZIP-এর ভিতরে কোনো JPG, PNG বা WEBP ছবি পাওয়া যায়নি।');
   const bySlug=new Map();
-  entries.forEach(entry=>{const base=entry.name.split('/').pop().replace(/\\.[^.]+$/,'');bySlug.set(foodPhotoSlug(base),entry)});
+  entries.forEach(entry=>{const base=entry.name.split('/').pop().replace(/\.[^.]+$/,'');bySlug.set(foodPhotoSlug(base),entry)});
   const missing=(adminFoods||[]).filter(f=>!f.image_url);
   let done=0,skipped=0,failed=[];
   for(const food of missing){
    const entry=bySlug.get(foodPhotoSlug(food.name_en));
    if(!entry){skipped++;continue}
    try{
-    const blob=await entry.async('blob');
-    const ext=(entry.name.split('.').pop()||'jpg').toLowerCase();
+    const blob=await entry.async('blob'),ext=(entry.name.split('.').pop()||'jpg').toLowerCase();
     const path='bulk_'+food.id+'.'+ext;
     const up=await db.storage.from('menu-images').upload(path,blob,{upsert:true,contentType:blob.type||'image/'+(ext==='jpg'?'jpeg':ext)});
     if(up.error)throw up.error;
