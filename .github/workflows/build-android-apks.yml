@@ -60,6 +60,7 @@ jobs:
           const sharp = require('sharp');
           const logo = 'IMG_20261215_234610.jpg';
           (async () => {
+            await sharp(logo).resize(1024, 1024, { fit: 'contain', background: '#101827' }).png().toFile('assets/icon.png');
             await sharp(logo).resize(1024, 1024, { fit: 'contain', background: '#101827' }).png().toFile('assets/icon-only.png');
             await sharp(logo).resize(1024, 1024, { fit: 'contain', background: { r: 16, g: 24, b: 39, alpha: 0 } }).png().toFile('assets/icon-foreground.png');
             await sharp({ create: { width: 1024, height: 1024, channels: 4, background: '#101827' } }).png().toFile('assets/icon-background.png');
