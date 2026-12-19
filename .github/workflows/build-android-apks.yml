@@ -80,6 +80,26 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Force-copy Petukpara logo into every Android launcher density
+        run: |
+          node <<'NODE'
+          const sharp = require('sharp');
+          const fs = require('fs');
+          const path = require('path');
+          const source = 'IMG_20261215_234610.jpg';
+          const androidRes = 'android/app/src/main/res';
+          const sizes = { 'mipmap-mdpi':48, 'mipmap-hdpi':72, 'mipmap-xhdpi':96, 'mipmap-xxhdpi':144, 'mipmap-xxxhdpi':192 };
+          (async () => {
+            for (const [folder, size] of Object.entries(sizes)) {
+              const dir = path.join(androidRes, folder);
+              fs.mkdirSync(dir, { recursive: true });
+              await sharp(source).resize(size, size, { fit: 'contain', background: '#101827' }).png().toFile(path.join(dir, 'ic_launcher.png'));
+              await sharp(source).resize(size, size, { fit: 'contain', background: '#101827' }).png().toFile(path.join(dir, 'ic_launcher_round.png'));
+            }
+          })().catch(err => { console.error(err); process.exit(1); });
+          NODE
+          grep -n 'android:icon' android/app/src/main/AndroidManifest.xml
+
       - name: Generate Android launcher icons
         run: npx capacitor-assets generate --android
 
