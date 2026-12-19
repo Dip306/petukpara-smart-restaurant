@@ -6,7 +6,7 @@ on:
     paths:
       - "package.json"
       - "icon-512.png"
-      - "IMG_20261215_234610.jpg"
+      - "petukpara-official-logo.webp"
       - "index.html"
       - "admin.html"
       - "manifest.webmanifest"
@@ -58,7 +58,7 @@ jobs:
           mkdir -p assets
           node <<'NODE'
           const sharp = require('sharp');
-          const logo = 'IMG_20261215_234610.jpg';
+          const logo = 'petukpara-official-logo.webp';
           (async () => {
             await sharp(logo).resize(1024, 1024, { fit: 'contain', background: '#101827' }).png().toFile('assets/icon.png');
             await sharp(logo).resize(1024, 1024, { fit: 'contain', background: '#101827' }).png().toFile('assets/icon-only.png');
@@ -86,7 +86,7 @@ jobs:
           const sharp = require('sharp');
           const fs = require('fs');
           const path = require('path');
-          const source = 'IMG_20261215_234610.jpg';
+          const source = 'petukpara-official-logo.webp';
           const androidRes = 'android/app/src/main/res';
           const sizes = { 'mipmap-mdpi':48, 'mipmap-hdpi':72, 'mipmap-xhdpi':96, 'mipmap-xxhdpi':144, 'mipmap-xxxhdpi':192 };
           (async () => {
