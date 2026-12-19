@@ -149,6 +149,57 @@ body.admin-page .orders-empty{background:#f7f9fc!important;border:1px dashed #dc
  body.admin-page .order-save{grid-column:auto!important}
 }
 
+
+/* PETUK PARA — Modern Admin v3 */
+body.admin-page{background:#eef2f8!important;background-image:radial-gradient(circle at 8% 5%,#dce8f8 0,transparent 28%),radial-gradient(circle at 95% 25%,#f9e9c8 0,transparent 24%)!important}
+body.admin-page .main{max-width:1240px!important;padding:22px clamp(12px,3vw,38px) 50px!important}
+body.admin-page .admin-panel{max-width:1180px;margin:0 auto!important}
+body.admin-page .admin-panel>.sheet-head{position:relative;overflow:hidden;min-height:132px!important;padding:30px clamp(18px,4vw,38px)!important;border:1px solid #345274!important;border-radius:24px!important;background:linear-gradient(120deg,#09172e 0%,#142d50 58%,#244a70 100%)!important;box-shadow:0 18px 42px #0b1b342b!important}
+body.admin-page .admin-panel>.sheet-head:after{content:'✦';position:absolute;right:145px;top:-38px;font-size:180px;line-height:1;color:#ffffff09;pointer-events:none}
+body.admin-page .admin-panel>.sheet-head h3{font-size:clamp(24px,4vw,34px)!important;letter-spacing:-.4px}
+body.admin-page .admin-panel>.sheet-head .hint{font-size:14px!important;margin-top:7px!important}
+body.admin-page #logout{position:relative;z-index:1;min-width:112px;background:#f5c76d!important;color:#17243a!important;border:0!important;border-radius:13px!important;font-weight:800;box-shadow:0 6px 18px #0002}
+body.admin-page .admin-status{display:flex;align-items:center;gap:9px;background:#fff!important;border:1px solid #e4eaf2!important;border-radius:14px!important;padding:13px 16px!important;box-shadow:0 4px 15px #172b4508}
+body.admin-page .admin-status:before{content:'✓';display:grid;place-items:center;width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:#e5f7ed;color:#16865b;font-weight:900}
+body.admin-page .admin-tabs{gap:12px!important;margin:16px 0 18px!important}
+body.admin-page .admin-tab{position:relative;min-height:82px!important;text-align:left!important;padding:16px 16px 14px 18px!important;border-radius:17px!important;background:#fff!important;border:1px solid #e2e8f0!important;box-shadow:0 7px 18px #152a4709!important;font-size:14px!important;color:#273b56!important}
+body.admin-page .admin-tab:before{content:' ';position:absolute;left:0;top:13px;bottom:13px;width:4px;border-radius:0 5px 5px 0;background:#dce5f0}
+body.admin-page .admin-tab.active{background:linear-gradient(135deg,#102440,#1e4167)!important;color:#ffda8a!important;border:1px solid #cba34e!important;box-shadow:0 10px 24px #10244030!important}
+body.admin-page .admin-tab.active:before{background:#f4c76b}
+body.admin-page .admin-tab-panel{border:1px solid #e4eaf2!important;border-radius:21px!important;padding:clamp(15px,3vw,26px)!important;background:#fff!important;box-shadow:0 12px 34px #1427470b!important}
+body.admin-page .admin-tab-panel h4{font-size:21px!important;letter-spacing:-.2px!important}
+body.admin-page .orders-head{gap:12px!important;margin-bottom:16px!important}
+body.admin-page .orders-head h4{font-size:23px!important}
+body.admin-page .orders-tools{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;width:100%}
+body.admin-page .orders-tools input,body.admin-page .orders-tools select,body.admin-page .orders-tools button{width:100%!important;max-width:none!important;min-height:48px!important;border-radius:13px!important;background:#f7f9fc!important;border:1px solid #e0e7f0!important;font-size:14px!important}
+body.admin-page #orderDaySummary{margin:12px 0!important;padding:13px 15px!important;border-radius:13px!important;background:#f2f6fb!important;color:#1d3555!important;font-weight:700}
+body.admin-page .order-card{border-radius:18px!important;padding:17px!important;border:1px solid #e5eaf1!important;box-shadow:0 7px 20px #172b4509!important}
+body.admin-page .order-top{align-items:center}
+body.admin-page .order-id{font-size:12px!important;color:#748198!important}
+body.admin-page .order-total{font-size:23px!important;color:#a86d13!important}
+body.admin-page .order-items{padding:12px!important;border-radius:12px!important;line-height:1.9!important}
+body.admin-page .order-controls select{min-height:44px!important;border-radius:11px!important}
+body.admin-page .order-save{min-height:43px!important}
+body.admin-page .orders-empty{padding:30px 15px!important;text-align:center!important;font-size:16px!important;background:linear-gradient(135deg,#f7f9fc,#fbfcfe)!important}
+body.admin-page .field input,body.admin-page .field select,body.admin-page .field textarea{min-height:46px!important;border-radius:12px!important}
+body.admin-page #posCreatePrint,body.admin-page #saveFood{min-height:50px!important;box-shadow:0 8px 18px #14274720!important}
+@media(max-width:650px){
+ body.admin-page .main{padding:12px 10px 28px!important}
+ body.admin-page .admin-panel>.sheet-head{min-height:124px!important;padding:31px 15px 17px!important;border-radius:20px!important}
+ body.admin-page .admin-panel>.sheet-head:after{right:75px;font-size:130px}
+ body.admin-page .admin-panel>.sheet-head h3{font-size:24px!important}
+ body.admin-page #logout{min-width:86px;padding:10px 12px!important}
+ body.admin-page .admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ body.admin-page .admin-tab{min-height:76px!important;padding:13px 10px 12px 14px!important;font-size:12px!important;line-height:1.4}
+ body.admin-page .admin-tab-panel{padding:14px!important;border-radius:17px!important}
+ body.admin-page .orders-head{display:block!important}
+ body.admin-page .orders-tools{margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.admin-page .orders-tools input,body.admin-page .orders-tools select,body.admin-page .orders-tools button{min-width:0!important;padding:10px 8px!important;font-size:12px!important}
+ body.admin-page .order-card{padding:13px!important}
+ body.admin-page .order-controls{grid-template-columns:1fr 1fr!important;gap:8px!important}
+ body.admin-page .order-save{grid-column:span 1!important;padding:9px 7px!important;font-size:12px!important}
+}
+
 </style>
 </head>
 <body class="admin-page">
