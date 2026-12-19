@@ -265,6 +265,41 @@ body.admin-page .pos-cart-float strong{font:800 15px Poppins,sans-serif}
 body.admin-page .pos-cart-float small{display:block;color:#c5d0df;font-size:11px}
 body.admin-page .pos-cart-float button{border:0;border-radius:28px;background:#ffd21b;color:#111;padding:11px 17px;font-weight:900;white-space:nowrap}
 @media(max-width:380px){body.admin-page .pos-food-grid{gap:8px}body.admin-page .pos-food-info{padding:8px;min-height:116px}body.admin-page .pos-food-name{font-size:12px}body.admin-page .pos-food-price{font-size:17px}body.admin-page .pos-add{padding:7px 9px;font-size:11px}}
+
+/* Dashboard layout inspired by approved reference */
+body.admin-page #menuSection>.heading,body.admin-page #menuSection>.categories,body.admin-page #menuSection>#foods{display:none!important}
+body.admin-page .admin-panel{margin-top:12px!important}
+body.admin-page .admin-tabs{position:fixed!important;z-index:60!important;left:50%!important;transform:translateX(-50%)!important;bottom:0!important;width:min(760px,100%)!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;margin:0!important;padding:8px 5px max(8px,env(safe-area-inset-bottom))!important;border:1px solid #d6ad55!important;border-radius:17px 17px 0 0!important;background:#061b40!important;box-shadow:0 -7px 25px #061b4030!important}
+body.admin-page .admin-tab{min-height:56px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#fff!important;padding:5px 2px!important;font-size:10px!important;font-weight:800!important;box-shadow:none!important;text-align:center!important}
+body.admin-page .admin-tab.active{background:#183a66!important;color:#ffd21b!important;border:0!important}
+body.admin-page .admin-tab:before{display:none!important}
+body.admin-page #adminForm{padding-bottom:82px!important}
+body.admin-page .dash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:17px}
+body.admin-page .dash-stat{min-width:0;min-height:115px;border-radius:16px;color:#fff;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 6px 15px #14274720}
+body.admin-page .dash-stat.blue{background:linear-gradient(145deg,#0875e8,#0753c5)}
+body.admin-page .dash-stat.green{background:linear-gradient(145deg,#19b94e,#07943a)}
+body.admin-page .dash-stat.orange{background:linear-gradient(145deg,#ff9d00,#e87500)}
+body.admin-page .dash-stat span{font-size:22px;font-weight:900}
+body.admin-page .dash-stat small{font-size:11px;font-weight:700;line-height:1.25;margin:4px 0}
+body.admin-page .dash-stat strong{font-size:23px;line-height:1.2}
+body.admin-page .dash-recent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+body.admin-page .dash-recent-head h4{margin:0!important}
+body.admin-page .dash-recent-head button{background:#0875e8;color:#fff;border:0;border-radius:11px;padding:10px 13px;font-weight:800}
+body.admin-page .dash-table-wrap{overflow-x:auto;border:1px solid #e7edf5;border-radius:13px}
+body.admin-page .dash-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+body.admin-page .dash-table th{background:#eef3fb;color:#142747;padding:10px 7px;text-align:left}
+body.admin-page .dash-table td{padding:10px 7px;border-top:1px solid #edf0f5}
+body.admin-page .dash-status{display:inline-block;background:#e8f5e9;color:#16763a;border-radius:20px;padding:4px 7px;font-weight:800}
+body.admin-page .dash-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:17px}
+body.admin-page .dash-actions button{min-height:86px;border:0;border-radius:14px;color:#fff;font-size:24px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 5px 13px #14274717}
+body.admin-page .dash-actions button b{font-size:11px;line-height:1.2}
+body.admin-page .dash-actions .green{background:#13b44d}
+body.admin-page .dash-actions .blue{background:#0875e8}
+body.admin-page .dash-actions .purple{background:#762de1}
+body.admin-page .dash-actions .orange{background:#ed8500}
+body.admin-page .dash-actions .navy{background:#10477c}
+body.admin-page .dash-actions .teal{background:#09a4a6}
+@media(max-width:390px){body.admin-page .dash-stats{gap:6px}body.admin-page .dash-stat{min-height:104px;padding:9px 4px}body.admin-page .dash-stat small{font-size:10px}body.admin-page .dash-stat strong{font-size:20px}body.admin-page .dash-actions{gap:7px}body.admin-page .dash-actions button{min-height:78px}}
 </style>
 </head>
 <body class="admin-page">
@@ -297,11 +332,29 @@ body.admin-page .pos-cart-float button{border:0;border-radius:28px;background:#f
   <p class="admin-status" id="adminStatus">Admin verification...</p>
   <div id="adminForm" class="hide">
    <nav class="admin-tabs" aria-label="Admin sections">
-    <button type="button" class="admin-tab" data-admin-tab="menu">🍽 Menu Management</button>
-    <button type="button" class="admin-tab" data-admin-tab="pos">🧾 Counter Billing</button>
-    <button type="button" class="admin-tab active" data-admin-tab="orders">🧾 Orders</button>
+    <button type="button" class="admin-tab active" data-admin-tab="dashboard">🏠 Dashboard</button>
+    <button type="button" class="admin-tab" data-admin-tab="menu">🍽 Menu</button>
+    <button type="button" class="admin-tab" data-admin-tab="pos">🧾 Counter</button>
+    <button type="button" class="admin-tab" data-admin-tab="orders">📋 Orders</button>
     <button type="button" class="admin-tab" data-admin-tab="customers">👥 Customers</button>
    </nav>
+   <section id="adminDashboardSection" class="admin-tab-panel">
+    <div class="dash-stats">
+     <article class="dash-stat blue"><span>☷</span><small>Total Orders Today</small><strong id="dashTotalOrders">0</strong></article>
+     <article class="dash-stat green"><span>✓</span><small>Pending Orders</small><strong id="dashPendingOrders">0</strong></article>
+     <article class="dash-stat orange"><span>₹</span><small>Today's Sales</small><strong id="dashTodaySales">₹0</strong></article>
+    </div>
+    <div class="dash-recent-head"><h4>📋 Recent Orders</h4><button type="button" id="dashViewOrders">View All →</button></div>
+    <div id="dashRecentOrders"><div class="orders-empty">অর্ডার লোড হচ্ছে...</div></div>
+    <div class="dash-actions">
+     <button type="button" class="green" data-dash-go="pos">＋<b>Add Food Order</b></button>
+     <button type="button" class="blue" data-dash-go="menu">✎<b>Edit Food Menu</b></button>
+     <button type="button" class="purple" data-dash-go="menu">▣<b>Manage Foods</b></button>
+     <button type="button" class="orange" data-dash-go="orders">☷<b>Manage Orders</b></button>
+     <button type="button" class="navy" data-dash-go="pos">▤<b>Print Bill</b></button>
+     <button type="button" class="teal" data-dash-go="orders">▥<b>Daily Report</b></button>
+    </div>
+   </section>
    <section id="adminMenuSection" class="admin-tab-panel hide">
    <h4>খাবার যোগ / পরিবর্তন</h4>
    <div class="admin-grid">
@@ -468,17 +521,20 @@ async function adminLogin(){
  if(error){$('loginMsg').textContent=error.message;$('loginBtn').disabled=false;return}
  const {data:profile,error:pe}=await db.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
  if(pe||!profile){await db.auth.signOut();$('loginMsg').textContent='এই account-এ Admin permission নেই।';$('loginBtn').disabled=false;return}
- isAdmin=true;$('loginOverlay').classList.remove('show');$('adminBox').classList.add('show');$('adminStatus').textContent='Admin verified · আপনি Admin Panel-এ লগইন করেছেন।';$('adminForm').classList.remove('hide');showAdminTab('orders');await loadAdminFoods();await loadAdminOrders();$('loginBtn').disabled=false;
+ isAdmin=true;$('loginOverlay').classList.remove('show');$('adminBox').classList.add('show');$('adminStatus').textContent='Admin verified · আপনি Admin Panel-এ লগইন করেছেন।';$('adminForm').classList.remove('hide');showAdminTab('dashboard');await loadAdminFoods();await loadAdminOrders();$('loginBtn').disabled=false;
 }
 function renderAdminCategory(){$('aCat').innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.name_en||c.name_bn)}</option>`).join('')}
 function showAdminTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
- ['menu','pos','orders','customers'].forEach(k=>$('admin'+k[0].toUpperCase()+k.slice(1)+'Section').classList.toggle('hide',k!==name));
+ ['dashboard','menu','pos','orders','customers'].forEach(k=>$('admin'+k[0].toUpperCase()+k.slice(1)+'Section').classList.toggle('hide',k!==name));
  $('posCartFloat').classList.toggle('show',name==='pos');
  if(name==='pos')renderPosFoods();
  if(name==='customers')loadCustomers();
+ if(name==='dashboard')renderAdminDashboard();
 }
 document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>showAdminTab(b.dataset.adminTab)));
+$('dashViewOrders').onclick=()=>showAdminTab('orders');
+document.querySelectorAll('[data-dash-go]').forEach(b=>b.addEventListener('click',()=>showAdminTab(b.dataset.dashGo)));
 async function loadAdminFoods(){
  const {data,error}=await db.from('menu_items').select('id,name_en,name_bn,price,is_available,category_id,image_url').order('name_en');
  if(error){$('adminFoods').textContent=error.message;return}
@@ -576,7 +632,17 @@ async function loadAdminOrders(){
  const parts=selected.split('-').map(Number);const start=new Date(parts[0],parts[1]-1,parts[2]);const end=new Date(parts[0],parts[1]-1,parts[2]+1);
  const {data,error}=await db.from('orders').select('id,table_id,customer_name,customer_phone,order_type,status,payment_method,payment_status,notes,subtotal,grand_total,created_at,delivery_address,restaurant_tables(table_code),order_items(item_name,unit_price,quantity,line_total)').gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).order('created_at',{ascending:false});
  if(error){$('adminOrders').innerHTML='<div class="orders-empty">অর্ডার দেখা যাচ্ছে না: '+esc(error.message)+'</div>';return}
- adminOrders=data||[];renderAdminOrders();
+ adminOrders=data||[];renderAdminOrders();renderAdminDashboard();
+}
+function renderAdminDashboard(){
+ const list=adminOrders||[];
+ const pending=list.filter(o=>o.status==='pending').length;
+ const sales=list.reduce((sum,o)=>sum+Number(o.grand_total||0),0);
+ $('dashTotalOrders').textContent=String(list.length);
+ $('dashPendingOrders').textContent=String(pending);
+ $('dashTodaySales').textContent=money(sales);
+ const recent=list.slice(0,3);
+ $('dashRecentOrders').innerHTML=recent.length?'<div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th><th>Time</th></tr></thead><tbody>'+recent.map(o=>'<tr><td>#'+esc(o.id.slice(0,6).toUpperCase())+'</td><td>'+esc(o.customer_name||'Walk-in')+'</td><td>'+money(o.grand_total)+'</td><td><span class="dash-status">'+esc(orderStatusLabel(o.status))+'</span></td><td>'+new Date(o.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+'</td></tr>').join('')+'</tbody></table></div>':'<div class="orders-empty">আজ এখনও কোনো অর্ডার নেই।</div>';
 }
 function renderAdminOrders(){
  const list=adminOrders.filter(o=>(orderFilter==='all'||(orderFilter==='active'?['accepted','preparing','ready'].includes(o.status):o.status===orderFilter))&&(orderTypeFilter==='all'||o.order_type===orderTypeFilter));
