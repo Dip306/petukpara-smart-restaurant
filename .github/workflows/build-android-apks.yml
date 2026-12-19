@@ -67,9 +67,6 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
-      - name: Generate Android launcher icons
-        run: npx capacitor-assets generate --android
-
       - name: Configure app variant
         env:
           APP_ID: ${{ matrix.app_id }}
@@ -82,6 +79,9 @@ jobs:
 
       - name: Add Android platform
         run: npx cap add android
+
+      - name: Generate Android launcher icons
+        run: npx capacitor-assets generate --android
 
       - name: Sync Android
         run: npx cap sync android
