@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
 :root{--navy:#101827;--navy2:#1b2d48;--gold:#f5bd55;--gold2:#ffda91;--cream:#fffaf1;--ink:#172235;--muted:#788397;--line:#e8ebf0;--green:#16865b;--shadow:0 18px 48px #10182716}
 *{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:var(--ink);font-family:'Hind Siliguri',sans-serif;padding-bottom:105px}button,input,select,textarea{font:inherit}button{cursor:pointer}
@@ -93,7 +94,15 @@ body.admin-page #loginOverlay{z-index:30}
     <div class="field wide"><label>Photo URL (optional)</label><input id="aUrl" placeholder="https://..."></div>
    </div>
    <div class="admin-actions"><button id="saveFood">Save Food</button><button id="resetFood">Clear</button></div>
-   <p class="hint">ছবি আপলোড হবে menu-images Storage bucket-এ।</p><h4>Existing foods</h4><div id="adminFoods"></div>
+   <p class="hint">ছবি আপলোড হবে menu-images Storage bucket-এ।</p>
+   <div style="margin:16px 0;padding:14px;border:2px dashed #d6a323;border-radius:14px;background:#fffaf1">
+    <h4 style="margin:0 0 6px">📦 সব খাবারের ছবি একসঙ্গে আপলোড</h4>
+    <p class="hint">একটি ZIP ফাইল বেছে নিন। ZIP-এর ছবির ফাইলের নাম খাবারের English নামের মতো হতে হবে (যেমন chicken_biryani.jpg)। আগে থেকে ছবি থাকা খাবারের ছবি বদলাবে না।</p>
+    <input id="bulkZip" type="file" accept=".zip,application/zip">
+    <button type="button" id="bulkUploadBtn" class="primary" style="margin-top:10px">UPLOAD ALL PHOTOS</button>
+    <p id="bulkUploadStatus" class="hint" aria-live="polite"></p>
+   </div>
+   <h4>Existing foods</h4><div id="adminFoods"></div>
    </section>
    <section class="orders-admin admin-tab-panel" id="adminOrdersSection">
     <div class="orders-head"><h4 style="margin:0">Daily Orders</h4><div class="orders-tools"><input id="orderDate" type="date" aria-label="অর্ডারের তারিখ" style="border:1px solid #dce2ea;border-radius:9px;padding:8px;max-width:145px"><select id="orderFilter"><option value="all">All Status</option><option value="pending">Pending</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><select id="orderTypeFilter"><option value="all">All Types</option><option value="delivery">Online Delivery</option><option value="dine_in">Dine In / Table</option><option value="takeaway">Takeaway / Parcel</option></select><button id="refreshOrders" type="button">↻ Refresh</button></div></div>
@@ -343,6 +352,43 @@ function editFood(id){
  window.scrollTo({top:$('adminBox').offsetTop,behavior:'smooth'});
 }
 $('resetFood').onclick=()=>{editingId=null;['aEn','aBn','aPrice','aUrl','aImage'].forEach(id=>$(id).value='')};
+function foodPhotoSlug(name){
+ return String(name||'').toLowerCase().replace(/\\([^)]*\\)/g,' ').replace(/\\b(\\d+)\\s*(pc|pcs|piece|pieces|gm|gram)\\b/g,' ').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+}
+$('bulkUploadBtn').onclick=async()=>{
+ if(!isAdmin)return;
+ const file=$('bulkZip').files[0],status=$('bulkUploadStatus'),btn=$('bulkUploadBtn');
+ if(!file){alert('প্রথমে ZIP ফাইল বেছে নিন।');return}
+ if(!window.JSZip){alert('ZIP সুবিধা লোড হয়নি। ইন্টারনেট চালু রেখে পেজটি Refresh করুন।');return}
+ btn.disabled=true;status.textContent='ZIP খোলা হচ্ছে...';
+ try{
+  const zip=await JSZip.loadAsync(file),entries=Object.values(zip.files).filter(x=>!x.dir&&/\\.(jpe?g|png|webp)$/i.test(x.name));
+  if(!entries.length)throw new Error('ZIP-এর ভিতরে কোনো JPG, PNG বা WEBP ছবি পাওয়া যায়নি।');
+  const bySlug=new Map();
+  entries.forEach(entry=>{const base=entry.name.split('/').pop().replace(/\\.[^.]+$/,'');bySlug.set(foodPhotoSlug(base),entry)});
+  const missing=(adminFoods||[]).filter(f=>!f.image_url);
+  let done=0,skipped=0,failed=[];
+  for(const food of missing){
+   const entry=bySlug.get(foodPhotoSlug(food.name_en));
+   if(!entry){skipped++;continue}
+   try{
+    const blob=await entry.async('blob');
+    const ext=(entry.name.split('.').pop()||'jpg').toLowerCase();
+    const path='bulk_'+food.id+'.'+ext;
+    const up=await db.storage.from('menu-images').upload(path,blob,{upsert:true,contentType:blob.type||'image/'+(ext==='jpg'?'jpeg':ext)});
+    if(up.error)throw up.error;
+    const url=db.storage.from('menu-images').getPublicUrl(path).data.publicUrl;
+    const saved=await db.from('menu_items').update({image_url:url}).eq('id',food.id);
+    if(saved.error)throw saved.error;
+    done++;status.textContent='আপলোড হয়েছে '+done+'টি · মিলেনি '+skipped+'টি · ত্রুটি '+failed.length+'টি';
+   }catch(err){failed.push(food.name_en+': '+(err.message||err))}
+  }
+  await loadMenu();await loadAdminFoods();
+  status.textContent='শেষ হয়েছে: '+done+'টি ছবি আপলোড · '+skipped+'টি ফাইলের নাম মেলেনি · '+failed.length+'টি ত্রুটি।'+(failed.length?' '+failed.join(' | '):'');
+  alert('Bulk upload শেষ। '+done+'টি ছবি আপলোড হয়েছে। '+skipped+'টি মেলেনি। '+failed.length+'টি ত্রুটি।');
+ }catch(e){status.textContent='সমস্যা: '+(e.message||e);alert('ZIP আপলোড হয়নি: '+(e.message||e))}
+ finally{btn.disabled=false}
+};
 $('saveFood').onclick=async()=>{
  if(!isAdmin)return;
  const en=$('aEn').value.trim(),bn=$('aBn').value.trim(),price=Number($('aPrice').value),category_id=$('aCat').value;
