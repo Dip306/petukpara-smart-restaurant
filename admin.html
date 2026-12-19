@@ -80,6 +80,7 @@ body.admin-page #loginOverlay{z-index:30}
   <div id="adminForm" class="hide">
    <nav class="admin-tabs" aria-label="Admin sections">
     <button type="button" class="admin-tab" data-admin-tab="menu">🍽 Menu Management</button>
+    <button type="button" class="admin-tab" data-admin-tab="pos">🧾 Counter Billing</button>
     <button type="button" class="admin-tab active" data-admin-tab="orders">🧾 Orders</button>
     <button type="button" class="admin-tab" data-admin-tab="customers">👥 Customers</button>
    </nav>
@@ -103,6 +104,25 @@ body.admin-page #loginOverlay{z-index:30}
     <p id="bulkUploadStatus" class="hint" aria-live="polite"></p>
    </div>
    <h4>Existing foods</h4><div id="adminFoods"></div>
+   </section>
+   <section class="admin-tab-panel hide" id="adminPosSection">
+    <div class="orders-head"><h4 style="margin:0">🧾 Counter Billing · কাউন্টার বিল</h4></div>
+    <p class="hint">মোবাইল নম্বর ছাড়াই দোকানে আসা কাস্টমারের অর্ডার ও 58mm বিল তৈরি করুন।</p>
+    <div class="admin-grid">
+     <div class="field"><label>Customer Name (optional)</label><input id="posCustomerName" placeholder="Walk-in Customer"></div>
+     <div class="field"><label>Order Type</label><select id="posOrderType"><option value="dine_in">Dine In · দোকানে খাবেন</option><option value="takeaway">Takeaway · পার্সেল</option></select></div>
+     <div class="field" id="posTableWrap"><label>Table</label><select id="posTable"><option value="">টেবিল বাছুন</option><option>TABLE01</option><option>TABLE02</option><option>TABLE03</option><option>TABLE04</option><option>TABLE05</option><option>TABLE06</option><option>TABLE07</option><option>TABLE08</option><option>TABLE09</option><option>TABLE10</option><option>TABLE11</option><option>TABLE12</option></select></div>
+     <div class="field"><label>Payment Method</label><select id="posPaymentMethod"><option value="cash">Cash</option><option value="upi">UPI</option></select></div>
+     <div class="field"><label>Payment Status</label><select id="posPaymentStatus"><option value="paid">Paid · টাকা নেওয়া হয়েছে</option><option value="pending">Pending · পরে দেবেন</option></select></div>
+     <div class="field wide"><label>Note (optional)</label><input id="posNotes" placeholder="বিশেষ নির্দেশ"></div>
+    </div>
+    <h4>খাবার বেছে নিন</h4>
+    <input id="posSearch" placeholder="খাবারের নাম খুঁজুন..." style="width:100%;padding:11px;border:1px solid #dce2ea;border-radius:10px;margin-bottom:10px">
+    <div id="posFoodList" class="admin-grid"></div>
+    <h4>বিলের খাবার</h4><div id="posCartLines"><p class="hint">এখনও কোনো খাবার যোগ করা হয়নি।</p></div>
+    <div class="total"><span>মোট বিল</span><span id="posTotal">₹0</span></div>
+    <button type="button" class="primary" id="posCreatePrint" style="width:100%">SAVE ORDER & PRINT BILL</button>
+    <p id="posMessage" class="hint" aria-live="polite"></p>
    </section>
    <section class="orders-admin admin-tab-panel" id="adminOrdersSection">
     <div class="orders-head"><h4 style="margin:0">Daily Orders</h4><div class="orders-tools"><input id="orderDate" type="date" aria-label="অর্ডারের তারিখ" style="border:1px solid #dce2ea;border-radius:9px;padding:8px;max-width:145px"><select id="orderFilter"><option value="all">All Status</option><option value="pending">Pending</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><select id="orderTypeFilter"><option value="all">All Types</option><option value="delivery">Online Delivery</option><option value="dine_in">Dine In / Table</option><option value="takeaway">Takeaway / Parcel</option></select><button id="refreshOrders" type="button">↻ Refresh</button></div></div>
@@ -232,7 +252,8 @@ async function adminLogin(){
 function renderAdminCategory(){$('aCat').innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.name_en||c.name_bn)}</option>`).join('')}
 function showAdminTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
- ['menu','orders','customers'].forEach(k=>$('admin'+k[0].toUpperCase()+k.slice(1)+'Section').classList.toggle('hide',k!==name));
+ ['menu','pos','orders','customers'].forEach(k=>$('admin'+k[0].toUpperCase()+k.slice(1)+'Section').classList.toggle('hide',k!==name));
+ if(name==='pos')renderPosFoods();
  if(name==='customers')loadCustomers();
 }
 document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>showAdminTab(b.dataset.adminTab)));
@@ -277,6 +298,45 @@ async function loadCustomers(){
 $('refreshCustomers').onclick=loadCustomers;
 $('customerDate').onchange=loadCustomers;
 $('clearCustomerDate').onclick=()=>{$('customerDate').value='';loadCustomers()};
+let posCart={};
+function posMoney(n){return '₹'+Number(n||0).toFixed(0)}
+function renderPosFoods(){
+ const q=($('posSearch')?.value||'').trim().toLowerCase();
+ const list=(foods||[]).filter(f=>f.is_available&&(!q||((f.name_en||'')+' '+(f.name_bn||'')).toLowerCase().includes(q)));
+ $('posFoodList').innerHTML=list.map(f=>'<div class="cart-line"><div><b>'+esc(f.name_en||f.name_bn)+'</b><small>'+esc(f.name_bn||'')+' · '+money(f.price)+'</small></div><button type="button" class="edit-btn" data-pos-add="'+f.id+'">+ Add</button></div>').join('')||'<p class="hint">কোনো খাবার পাওয়া যায়নি।</p>';
+ $('posFoodList').querySelectorAll('[data-pos-add]').forEach(b=>b.onclick=()=>{const id=b.dataset.posAdd;posCart[id]=(posCart[id]||0)+1;renderPosCart()});
+ renderPosCart();
+}
+function renderPosCart(){
+ const items=Object.entries(posCart).map(([id,qty])=>({food:foods.find(f=>String(f.id)===String(id)),qty})).filter(x=>x.food);
+ $('posCartLines').innerHTML=items.length?items.map(x=>'<div class="cart-line"><div><b>'+esc(x.food.name_en||x.food.name_bn)+'</b><small>'+money(x.food.price)+' × '+x.qty+' = '+money(Number(x.food.price)*x.qty)+'</small></div><div class="admin-actions"><button type="button" class="edit-btn" data-pos-minus="'+x.food.id+'">−</button><b>'+x.qty+'</b><button type="button" class="edit-btn" data-pos-plus="'+x.food.id+'">+</button></div></div>').join(''):'<p class="hint">এখনও কোনো খাবার যোগ করা হয়নি।</p>';
+ $('posCartLines').querySelectorAll('[data-pos-minus]').forEach(b=>b.onclick=()=>{const id=b.dataset.posMinus;posCart[id]--;if(posCart[id]<=0)delete posCart[id];renderPosCart()});
+ $('posCartLines').querySelectorAll('[data-pos-plus]').forEach(b=>b.onclick=()=>{const id=b.dataset.posPlus;posCart[id]++;renderPosCart()});
+ $('posTotal').textContent=posMoney(items.reduce((sum,x)=>sum+Number(x.food.price)*x.qty,0));
+}
+$('posSearch').oninput=renderPosFoods;
+$('posOrderType').onchange=()=>{$('posTableWrap').classList.toggle('hide',$('posOrderType').value!=='dine_in')};
+$('posCreatePrint').onclick=async()=>{
+ if(!isAdmin)return;
+ const items=Object.entries(posCart).map(([menu_item_id,quantity])=>({menu_item_id,quantity}));
+ if(!items.length){alert('আগে বিলের খাবার যোগ করুন।');return}
+ const type=$('posOrderType').value,table=$('posTable').value;
+ if(type==='dine_in'&&!table){alert('দোকানে বসে খেলে টেবিল বেছে নিন।');return}
+ const btn=$('posCreatePrint'),msg=$('posMessage');btn.disabled=true;msg.textContent='অর্ডার সংরক্ষণ হচ্ছে...';
+ try{
+  const {data,error}=await db.rpc('create_admin_pos_order',{p_order_type:type,p_customer_name:$('posCustomerName').value.trim()||'Walk-in Customer',p_customer_phone:null,p_delivery_address:null,p_table_code:type==='dine_in'?table:null,p_items:items,p_notes:$('posNotes').value.trim()||null});
+  if(error)throw error;
+  const method=$('posPaymentMethod').value,payment_status=$('posPaymentStatus').value;
+  const upd=await db.from('orders').update({payment_method:method,payment_status}).eq('id',data);
+  if(upd.error)throw new Error('অর্ডার তৈরি হয়েছে, কিন্তু পেমেন্ট তথ্য আপডেট হয়নি: '+upd.error.message);
+  msg.textContent='অর্ডার সংরক্ষিত। বিল প্রিন্ট হচ্ছে...';
+  posCart={};$('posCustomerName').value='';$('posNotes').value='';$('posTable').value='';renderPosCart();
+  await loadAdminOrders();
+  const order=adminOrders.find(o=>o.id===data);
+  if(order)printOrderBill(data);else msg.textContent='অর্ডার সংরক্ষিত হয়েছে। Orders ট্যাবে গিয়ে Print Bill চাপুন।';
+ }catch(e){console.error(e);msg.textContent='সমস্যা: '+(e.message||e);alert('বিল তৈরি হয়নি: '+(e.message||e))}
+ finally{btn.disabled=false}
+};
 async function loadAdminOrders(){
  if(!isAdmin)return;
  $('adminOrders').innerHTML='<div class="orders-empty">অর্ডার লোড হচ্ছে...</div>';
