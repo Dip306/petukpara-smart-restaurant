@@ -442,12 +442,6 @@ body.admin-page .admin-tab{min-height:64px!important;font-size:clamp(10px,2.5vw,
    <section class="admin-tab-panel hide" id="adminPosSection">
     <div class="orders-head"><h4 style="margin:0">🧾 Counter Billing · কাউন্টার বিল</h4></div>
     <p class="hint">মোবাইল নম্বর ছাড়াই দোকানে আসা কাস্টমারের অর্ডার ও 58mm বিল তৈরি করুন।</p>
-    <div class="admin-grid">
-     <div class="field"><label>Customer Name (optional)</label><input id="posCustomerName" placeholder="Walk-in Customer"></div>
-     <div class="field"><label>Order Type</label><select id="posOrderType"><option value="dine_in">Dine In · দোকানে খাবেন</option><option value="takeaway">Takeaway · পার্সেল</option></select></div>
-     <div class="field" id="posTableWrap"><label>Table</label><select id="posTable"><option value="">টেবিল বাছুন</option><option>TABLE01</option><option>TABLE02</option><option>TABLE03</option><option>TABLE04</option><option>TABLE05</option><option>TABLE06</option><option>TABLE07</option><option>TABLE08</option><option>TABLE09</option><option>TABLE10</option><option>TABLE11</option><option>TABLE12</option></select></div>
-     <div class="field wide"><label>Note (optional)</label><input id="posNotes" placeholder="বিশেষ নির্দেশ"></div>
-    </div>
     <div class="pos-menu-head"><div><h4 style="margin:0">🍽️ Our Menu · খাবার বেছে নিন</h4><p class="hint" style="margin:4px 0 0">Customer App-এর একই ছবি, নাম ও দাম</p></div><span id="posFoodCount" class="pos-count">0 foods</span></div>
     <input id="posSearch" placeholder="Search food / খাবারের নাম খুঁজুন..." autocomplete="off">
     <div id="posCategories" class="pos-categories"></div>
@@ -455,6 +449,15 @@ body.admin-page .admin-tab{min-height:64px!important;font-size:clamp(10px,2.5vw,
     <div class="pos-bill-heading"><h4>🛒 বিলের খাবার</h4><span id="posBillItemCount">0 items</span></div>
     <div id="posCartLines"><p class="hint">এখনও কোনো খাবার যোগ করা হয়নি।</p></div>
     <div class="total"><span>মোট বিল</span><span id="posTotal">₹0</span></div>
+    <div class="pos-checkout-details" style="margin:16px 0;padding:15px;border:1px solid #e5eaf1;border-radius:16px;background:#fff">
+     <h4 style="margin:0 0 10px;color:#10264a">👤 কাস্টমার ও অর্ডারের তথ্য</h4>
+     <div class="admin-grid">
+      <div class="field"><label>Customer Name (optional)</label><input id="posCustomerName" placeholder="Walk-in Customer"></div>
+      <div class="field"><label>Order Type</label><select id="posOrderType"><option value="dine_in">Dine In · দোকানে খাবেন</option><option value="takeaway">Takeaway · পার্সেল</option></select></div>
+      <div class="field" id="posTableWrap"><label>Table</label><select id="posTable"><option value="">টেবিল বাছুন</option><option>TABLE01</option><option>TABLE02</option><option>TABLE03</option><option>TABLE04</option><option>TABLE05</option><option>TABLE06</option><option>TABLE07</option><option>TABLE08</option><option>TABLE09</option><option>TABLE10</option><option>TABLE11</option><option>TABLE12</option></select></div>
+      <div class="field wide"><label>Note (optional)</label><input id="posNotes" placeholder="বিশেষ নির্দেশ"></div>
+     </div>
+    </div>
     <div class="pos-checkout" id="posCheckout">
      <h4>💳 পেমেন্ট পদ্ধতি বেছে নিন</h4>
      <div class="pos-pay-options">
