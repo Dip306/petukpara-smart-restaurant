@@ -910,7 +910,7 @@ $('saveFood').onclick=async()=>{
  alert('খাবার সংরক্ষণ হয়েছে।');$('resetFood').click();await loadMenu();await loadAdminFoods();
 };
 $('logout').onclick=async()=>{if(!confirm('Admin Panel থেকে Logout করবেন?'))return;await db.auth.signOut();isAdmin=false;adminOrders=[];window.location.reload()};
-loadMenu();renderCartBar();restoreAdminSession();
+loadMenu();renderCartBar();restoreAdminSession().then(()=>checkNewOrderAlert());
 
 let lastAlertOrderId=null,voiceAlertReady=false;
 function speakNewOrder(){
@@ -919,7 +919,8 @@ function speakNewOrder(){
  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('পেটুকপাড়ায় নতুন অর্ডার এসেছে');u.lang='bn-IN';u.rate=.92;window.speechSynthesis.speak(u)}catch(e){console.warn('Voice alert:',e)}
 }
 $('testVoiceAlert').onclick=()=>{speakNewOrder();$('voiceAlertStatus').textContent='টেস্ট অ্যালার্ট চালানো হয়েছে। ফোনের মিডিয়া ভলিউম পরীক্ষা করুন।'};
-$('voiceAlertToggle').onchange=()=>{$('voiceAlertStatus').textContent=$('voiceAlertToggle').checked?'ভয়েস অ্যালার্ট চালু আছে।':'ভয়েস অ্যালার্ট বন্ধ আছে।'};
+$('voiceAlertToggle').checked=localStorage.getItem('petukparaVoiceAlert')!=='off';
+$('voiceAlertToggle').onchange=()=>{localStorage.setItem('petukparaVoiceAlert',$('voiceAlertToggle').checked?'on':'off');$('voiceAlertStatus').textContent=$('voiceAlertToggle').checked?'ভয়েস অ্যালার্ট চালু আছে।':'ভয়েস অ্যালার্ট বন্ধ আছে।'};
 async function checkNewOrderAlert(){
  if(!isAdmin)return;
  try{
