@@ -326,6 +326,42 @@ body.admin-page #adminPosSection{padding-bottom:calc(145px + env(safe-area-inset
  body.admin-page #adminPosSection .pos-add{padding:8px 10px!important;font-size:11px!important}
 }
 
+
+/* Approved Petukpara dashboard reference — banner and larger counter tiles */
+body.admin-page{background:#fffaf0!important;padding-bottom:calc(105px + env(safe-area-inset-bottom))!important}
+body.admin-page .main{padding:12px 10px 30px!important;max-width:1100px!important}
+body.admin-page .admin-brand-banner{width:100%;max-width:1100px;margin:0 auto 14px;overflow:hidden;border-radius:20px;box-shadow:0 7px 22px #10213c20;background:#071b3c}
+body.admin-page .admin-brand-banner img{display:block;width:100%;height:auto;aspect-ratio:8/3;object-fit:cover}
+body.admin-page .admin-panel>.sheet-head{display:none!important}
+body.admin-page .admin-panel{margin:0!important;padding:0!important}
+body.admin-page .admin-status{margin:0 4px 14px!important;border:1px solid #b8e9c5!important;background:#e9ffed!important;color:#164d2a!important;border-radius:17px!important;padding:13px 15px!important;font-size:14px!important}
+body.admin-page #adminDashboardSection{padding:15px!important;border-radius:22px!important;background:#fff!important;border:1px solid #e3e8f0!important;box-shadow:0 8px 25px #1427470c!important}
+body.admin-page .dash-stats{gap:10px!important;margin-bottom:18px!important}
+body.admin-page .dash-stat{min-height:145px!important;border-radius:21px!important;padding:14px 7px!important}
+body.admin-page .dash-stat span{font-size:34px!important;line-height:1.1!important}
+body.admin-page .dash-stat small{font-size:clamp(11px,2.7vw,15px)!important;margin:8px 0!important}
+body.admin-page .dash-stat strong{font-size:clamp(25px,5vw,37px)!important}
+body.admin-page .dash-recent-head{margin:5px 0 12px!important}
+body.admin-page .dash-recent-head h4{font-size:clamp(19px,4vw,25px)!important}
+body.admin-page .dash-recent-head button{font-size:14px!important;padding:13px 16px!important;border-radius:14px!important}
+body.admin-page #dashRecentOrders .orders-empty{min-height:90px;display:grid;place-items:center;font-size:17px!important;background:#f7f9fc!important;border:1px dashed #d7e0ed!important;border-radius:18px!important}
+body.admin-page .dash-actions{gap:10px!important;margin-top:18px!important}
+body.admin-page .dash-actions button{min-height:126px!important;border-radius:20px!important;font-size:36px!important;gap:8px!important}
+body.admin-page .dash-actions button b{font-size:clamp(12px,2.8vw,16px)!important;line-height:1.25!important}
+body.admin-page .admin-tabs{width:min(900px,100%)!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;padding:9px 7px max(9px,env(safe-area-inset-bottom))!important;border-radius:18px 18px 0 0!important}
+body.admin-page .admin-tab{min-height:64px!important;font-size:clamp(10px,2.5vw,13px)!important}
+@media(max-width:390px){
+ body.admin-page .main{padding:9px 8px 25px!important}
+ body.admin-page .admin-brand-banner{border-radius:15px;margin-bottom:11px}
+ body.admin-page #adminDashboardSection{padding:10px!important}
+ body.admin-page .dash-stats{gap:6px!important}
+ body.admin-page .dash-stat{min-height:125px!important;padding:9px 3px!important;border-radius:16px!important}
+ body.admin-page .dash-stat small{font-size:10px!important}
+ body.admin-page .dash-actions{gap:7px!important}
+ body.admin-page .dash-actions button{min-height:104px!important;border-radius:15px!important}
+ body.admin-page .dash-actions button b{font-size:11px!important}
+ body.admin-page .admin-tab{min-height:58px!important;font-size:9px!important}
+}
 </style>
 </head>
 <body class="admin-page">
@@ -353,7 +389,8 @@ body.admin-page #adminPosSection{padding-bottom:calc(145px + env(safe-area-inset
  <div class="heading"><h3>Our Menu <span style="color:#d99b36">✦</span></h3><p id="foodCount">মেনু লোড হচ্ছে...</p></div>
  <div class="categories" id="categories"></div>
  <div class="food-grid" id="foods"><div class="empty">মেনু লোড হচ্ছে...</div></div>
- <section class="admin-panel" id="adminBox">
+ <div class="admin-brand-banner"><img src="./petukpara-banner.jpg" alt="পেটুকপাড়া Chinese & Indian Restaurant"></div>
+  <section class="admin-panel" id="adminBox">
   <div class="sheet-head"><div><h3>পেটুকপাড়া · Admin Panel</h3><p class="hint" style="margin:3px 0 0">অর্ডার ও রেস্টুরেন্ট পরিচালনা</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="edit-btn" id="enablePasskey" type="button" style="background:#e8f4ff;color:#153b67;border:1px solid #b8d7f5">🔐 Fingerprint চালু করুন</button><button class="edit-btn" id="logout">Logout</button></div></div>
   <p class="admin-status" id="adminStatus">Admin verification...</p>
   <div id="adminForm" class="hide">
