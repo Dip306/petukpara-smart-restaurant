@@ -1019,9 +1019,24 @@ function speakNewOrder(){
 $('testVoiceAlert').onclick=()=>{speakNewOrder();$('voiceAlertStatus').textContent='টেস্ট অ্যালার্ট চালানো হয়েছে। ফোনের মিডিয়া ভলিউম পরীক্ষা করুন।'};
 const voiceEnabled=()=>localStorage.getItem('petukparaVoiceAlert')!=='off';
 const notifyEnabled=()=>localStorage.getItem('petukparaShowNotifications')==='on';
+function browserNotificationsSupported(){
+ return window.isSecureContext && ('Notification' in window);
+}
 function syncAlertControls(){
  ['voiceAlertToggle','dashVoiceToggle','dashVoiceSettingsToggle'].forEach(id=>{if($(id))$(id).checked=voiceEnabled()});
- if($('dashNotifyToggle'))$('dashNotifyToggle').checked=notifyEnabled();
+ const notify=$('dashNotifyToggle');
+ if(notify){
+  const supported=browserNotificationsSupported();
+  notify.checked=supported&&notifyEnabled();
+  notify.disabled=!supported;
+  const label=notify.closest('label');
+  if(label){
+   label.title=supported?'নতুন অর্ডারের Browser Notification চালু বা বন্ধ করুন।':'এই ব্রাউজার বা অ্যাপের WebView-তে Browser Notification নেই। Voice Alert ব্যবহার করুন।';
+   const text=label.querySelector('span');
+   if(text)text.textContent=supported?'Show Notifications':'Notifications unavailable';
+   else if(!supported)label.lastChild.textContent=' Notifications unavailable';
+  }
+ }
 }
 function setVoiceAlert(on){
  localStorage.setItem('petukparaVoiceAlert',on?'on':'off');syncAlertControls();
@@ -1031,10 +1046,20 @@ syncAlertControls();
 ['voiceAlertToggle','dashVoiceToggle','dashVoiceSettingsToggle'].forEach(id=>{if($(id))$(id).onchange=()=>setVoiceAlert($(id).checked)});
 async function setBrowserNotifications(on){
  if(!on){localStorage.setItem('petukparaShowNotifications','off');syncAlertControls();return}
- if(!('Notification'in window)){alert('এই ব্রাউজারে Notification সমর্থিত নয়।');localStorage.setItem('petukparaShowNotifications','off');syncAlertControls();return}
- const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
- const ok=permission==='granted';localStorage.setItem('petukparaShowNotifications',ok?'on':'off');syncAlertControls();
- if(!ok)alert('Notification অনুমতি দেওয়া হয়নি। Chrome-এর Site Settings থেকে অনুমতি দিন।');
+ // Some Android in-app browsers/WebViews do not expose the Notification API.
+ // Disable this optional feature quietly; voice alerts continue to work.
+ if(!browserNotificationsSupported()){
+  localStorage.setItem('petukparaShowNotifications','off');
+  syncAlertControls();
+  return;
+ }
+ let permission=Notification.permission;
+ if(permission!=='granted'&&permission!=='denied'){
+  try{permission=await Notification.requestPermission()}catch(e){permission='denied'}
+ }
+ const ok=permission==='granted';
+ localStorage.setItem('petukparaShowNotifications',ok?'on':'off');
+ syncAlertControls();
 }
 if($('dashNotifyToggle'))$('dashNotifyToggle').onchange=()=>setBrowserNotifications($('dashNotifyToggle').checked);
 if($('testVoiceAlertDash'))$('testVoiceAlertDash').onclick=()=>speakNewOrder();
