@@ -371,6 +371,67 @@ body.admin-page .admin-bottom-nav .admin-tab.active{background:#f4c45f!important
 body.admin-page .main{padding-bottom:112px!important}
 body.admin-page #adminSettingsSection{margin-bottom:8px}
 @media(max-width:380px){body.admin-page .admin-bottom-nav{left:5px!important;right:5px!important;gap:2px!important;padding:6px!important}body.admin-page .admin-bottom-nav .admin-tab span{font-size:9px!important}}
+
+/* Reference-matched Petukpara Admin Dashboard — final overrides */
+body.admin-page{background:#f5f7fc!important;padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+body.admin-page .main{padding:10px 12px 100px!important;max-width:1100px!important}
+body.admin-page .admin-brand-banner{margin:0 auto 12px!important;border-radius:20px!important}
+body.admin-page .admin-status{margin:0 4px 12px!important;display:flex;align-items:center;gap:10px;background:#e8ffed!important;border:2px solid #b5edc3!important;border-radius:24px!important;color:#124c25!important;padding:12px 16px!important;font-size:clamp(13px,3.5vw,18px)!important;font-weight:800}
+body.admin-page .admin-status:before{content:'✓';width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:#13b34b;color:white;font-size:24px}
+body.admin-page #adminDashboardSection{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+body.admin-page .dash-alert{display:flex;align-items:center;gap:10px;margin:0 4px 13px;padding:12px 13px;border:2px solid #ff9ba7;border-radius:22px;background:linear-gradient(110deg,#ffe5e8,#ffd9df);color:#17243a}
+body.admin-page .dash-alert-icon{font-size:42px;color:#d71920;line-height:1}
+body.admin-page .dash-alert-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+body.admin-page .dash-alert-copy strong{font:800 clamp(15px,4vw,22px) Poppins,sans-serif;color:#d71920}
+body.admin-page .dash-alert-copy span{font-size:clamp(11px,3vw,15px);font-weight:700}
+body.admin-page .dash-voice{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#0755c8;white-space:nowrap}
+body.admin-page .dash-voice input{width:35px;height:20px;accent-color:#10b84d}
+body.admin-page .dash-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;margin:0 0 13px!important}
+body.admin-page .dash-stat{min-height:130px!important;padding:11px 5px!important;border-radius:21px!important}
+body.admin-page .dash-stat span{font-size:31px!important}
+body.admin-page .dash-stat small{font-size:clamp(10px,2.9vw,15px)!important;margin:5px 0!important}
+body.admin-page .dash-stat strong{font-size:clamp(24px,6vw,38px)!important}
+body.admin-page .dash-recent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px!important;padding:0 5px}
+body.admin-page .dash-recent-head h4{margin:0!important;color:#10264a!important;font-size:clamp(19px,4.5vw,25px)!important}
+body.admin-page .dash-recent-head button{border:0!important;border-radius:30px!important;background:#0875e8!important;color:#fff!important;font-size:14px!important;font-weight:800;padding:11px 15px!important}
+body.admin-page .dash-recent-card{display:flex;align-items:center;gap:8px;margin:7px 0;padding:10px 9px;border:1px solid #dce4f1;border-radius:17px;background:#f8faff;box-shadow:0 3px 10px #14274708;min-width:0}
+body.admin-page .dash-dish-icon{font-size:30px;color:#1b477b}
+body.admin-page .dash-recent-info{display:flex;flex-direction:column;min-width:0;flex:1}
+body.admin-page .dash-recent-info strong{font-size:clamp(12px,3.4vw,16px);color:#10264a}
+body.admin-page .dash-recent-info span{font-size:clamp(10px,2.8vw,13px);color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.admin-page .dash-price{border-radius:24px;background:#c9f8d7;color:#12562c;padding:7px 9px;font-size:clamp(12px,3.3vw,16px);white-space:nowrap}
+body.admin-page .dash-time{border-radius:24px;background:#c5f8d4;color:#12562c;padding:7px 8px;font-size:10px;white-space:nowrap}
+body.admin-page .dash-notify-settings{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px 12px;border:1px solid #cddcf5;border-radius:17px;background:#edf4ff;color:#10264a;font-size:clamp(10px,2.8vw,13px);font-weight:700}
+body.admin-page .dash-notify-settings label{display:flex;align-items:center;gap:4px;white-space:nowrap}
+body.admin-page .dash-notify-settings input{width:17px;height:17px;accent-color:#0875e8}
+body.admin-page .dash-notify-settings button{border:0;border-radius:24px;background:#0875e8;color:white;padding:10px 12px;font-weight:800;white-space:nowrap}
+body.admin-page .dash-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;margin:13px 0 0!important}
+body.admin-page .dash-actions button{min-width:0;min-height:135px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:10px 5px!important;border:0!important;border-radius:21px!important;color:white!important;box-shadow:0 6px 14px #14274720!important}
+body.admin-page .dash-actions button.green{background:linear-gradient(145deg,#18c84b,#06a52f)!important}
+body.admin-page .dash-actions button.blue{background:linear-gradient(145deg,#0878ee,#0754c9)!important}
+body.admin-page .dash-actions button.purple{background:linear-gradient(145deg,#9d12ef,#7000cf)!important}
+body.admin-page .dash-actions button.teal{background:linear-gradient(145deg,#12c9cc,#05a9b6)!important}
+body.admin-page .dash-actions button>span{font-size:34px!important;line-height:1}
+body.admin-page .dash-actions button b{font-size:clamp(11px,3vw,16px)!important;line-height:1.2!important;text-align:center}
+body.admin-page .dash-actions button small{font-size:clamp(10px,2.7vw,13px)!important;color:#fff!important;line-height:1.2;text-align:center}
+body.admin-page .admin-bottom-nav{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:8px!important;border-radius:20px!important;background:#071d45!important}
+body.admin-page .admin-bottom-nav .admin-tab{min-height:62px!important;font-size:25px!important}
+body.admin-page .admin-bottom-nav .admin-tab span{font-size:clamp(9px,2.5vw,12px)!important;white-space:normal!important}
+body.admin-page .admin-bottom-nav .admin-tab.active{background:transparent!important;color:#ffd21b!important;border-bottom:4px solid #ffd21b!important;border-radius:8px!important}
+body.admin-page #adminSettingsSection .customer-card{margin:10px 0!important}
+@media(max-width:390px){
+ body.admin-page .main{padding-left:8px!important;padding-right:8px!important}
+ body.admin-page .dash-alert{gap:6px;padding:9px}
+ body.admin-page .dash-alert-icon{font-size:32px}
+ body.admin-page .dash-voice{font-size:9px}
+ body.admin-page .dash-stats{gap:6px!important}
+ body.admin-page .dash-stat{min-height:116px!important;border-radius:16px!important}
+ body.admin-page .dash-actions{gap:6px!important}
+ body.admin-page .dash-actions button{min-height:110px!important;border-radius:16px!important}
+ body.admin-page .dash-notify-settings{justify-content:center}
+ body.admin-page .admin-bottom-nav{left:5px!important;right:5px!important}
+}
+
 </style>
 </head>
 <body class="admin-page">
@@ -404,26 +465,29 @@ body.admin-page #adminSettingsSection{margin-bottom:8px}
   <p class="admin-status" id="adminStatus">Admin verification...</p>
   <div id="adminForm" class="hide">
    <nav class="admin-tabs admin-bottom-nav" aria-label="Admin sections">
-    <button type="button" class="admin-tab active" data-admin-tab="pos">＋<span>Add Order</span></button>
-    <button type="button" class="admin-tab" data-admin-tab="menu">🍽<span>Menu</span></button>
-    <button type="button" class="admin-tab" data-admin-tab="activity">📋<span>Customers & Orders</span></button>
+    <button type="button" class="admin-tab active" data-admin-tab="dashboard">⌂<span>Dashboard</span></button>
+    <button type="button" class="admin-tab" data-admin-tab="menu">🍴<span>Menu</span></button>
+    <button type="button" class="admin-tab" data-admin-tab="activity">♟<span>Customers & Orders</span></button>
     <button type="button" class="admin-tab" data-admin-tab="settings">⚙<span>Settings</span></button>
    </nav>
    <section id="adminDashboardSection" class="admin-tab-panel">
+    <div class="dash-alert">
+     <div class="dash-alert-icon">♟</div><div class="dash-alert-copy"><strong>New Order Received!</strong><span id="dashAlertText">নতুন অর্ডারের খবর এখানে দেখা যাবে।</span></div>
+     <label class="dash-voice">🔊 Voice Alert <input id="dashVoiceToggle" type="checkbox" checked></label>
+    </div>
     <div class="dash-stats">
-     <article class="dash-stat blue"><span>☷</span><small>Total Orders Today</small><strong id="dashTotalOrders">0</strong></article>
+     <article class="dash-stat blue"><span>🛒</span><small>Total Orders<br>Today</small><strong id="dashTotalOrders">0</strong></article>
      <article class="dash-stat green"><span>✓</span><small>Pending Orders</small><strong id="dashPendingOrders">0</strong></article>
      <article class="dash-stat orange"><span>₹</span><small>Today's Sales</small><strong id="dashTodaySales">₹0</strong></article>
     </div>
-    <div class="dash-recent-head"><h4>📋 Recent Orders</h4><button type="button" id="dashViewOrders">View All →</button></div>
+    <div class="dash-recent-head"><h4>▤ Recent Orders</h4><button type="button" id="dashViewOrders">View All →</button></div>
     <div id="dashRecentOrders"><div class="orders-empty">অর্ডার লোড হচ্ছে...</div></div>
+    <div class="dash-notify-settings"><strong>🔔 Notification Settings:</strong><label><input id="dashNotifyToggle" type="checkbox"> Show Notifications</label><label><input id="dashVoiceSettingsToggle" type="checkbox" checked> Voice Alert</label><button type="button" id="testVoiceAlertDash">🔊 Test Alert</button></div>
     <div class="dash-actions">
-     <button type="button" class="green" data-dash-go="pos">＋<b>Add Food Order</b></button>
-     <button type="button" class="blue" data-dash-go="menu">✎<b>Edit Food Menu</b></button>
-     <button type="button" class="purple" data-dash-go="menu">▣<b>Manage Foods</b></button>
-     <button type="button" class="orange" data-dash-go="orders">☷<b>Manage Orders</b></button>
-     <button type="button" class="navy" data-dash-go="pos">▤<b>Print Bill</b></button>
-     <button type="button" class="teal" data-dash-go="orders">▥<b>Daily Report</b></button>
+     <button type="button" class="green" data-dash-go="pos"><span>⊕</span><b>Add Food Order</b><small>নতুন অর্ডার নিন</small></button>
+     <button type="button" class="blue" data-dash-go="menu"><span>🍴</span><b>Menu</b><small>মেনু ম্যানেজ করুন</small></button>
+     <button type="button" class="purple" data-dash-go="activity"><span>♟</span><b>Customers & Orders</b><small>গ্রাহক ও অর্ডার</small></button>
+     <button type="button" class="teal" data-dash-go="settings"><span>▥</span><b>Settings</b><small>সেটিংস</small></button>
     </div>
    </section>
    <section id="adminMenuSection" class="admin-tab-panel hide">
@@ -620,7 +684,7 @@ async function activateAdminUser(user,quiet=false){
  }
  isAdmin=true;$('loginOverlay').classList.remove('show');$('adminBox').classList.add('show');
  $('adminStatus').textContent='Admin verified · আপনি Admin Panel-এ লগইন করেছেন।';
- $('adminForm').classList.remove('hide');showAdminTab('pos');
+ $('adminForm').classList.remove('hide');showAdminTab('dashboard');
  await loadAdminFoods();await loadAdminOrders();return true;
 }
 async function restoreAdminSession(){
@@ -666,7 +730,7 @@ async function enableAdminPasskey(){
 function renderAdminCategory(){$('aCat').innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.name_en||c.name_bn)}</option>`).join('')}
 function showAdminTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
- $('adminDashboardSection').classList.add('hide');
+ $('adminDashboardSection').classList.toggle('hide',name!=='dashboard');
  $('adminMenuSection').classList.toggle('hide',name!=='menu');
  $('adminPosSection').classList.toggle('hide',name!=='pos');
  const activity=name==='activity';
@@ -678,7 +742,7 @@ function showAdminTab(name){
  if(activity){loadCustomers();loadAdminOrders();}
 }
 document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>showAdminTab(b.dataset.adminTab)));
-$('dashViewOrders').onclick=()=>showAdminTab('orders');
+$('dashViewOrders').onclick=()=>showAdminTab('activity');
 document.querySelectorAll('[data-dash-go]').forEach(b=>b.addEventListener('click',()=>showAdminTab(b.dataset.dashGo)));
 async function loadAdminFoods(){
  const {data,error}=await db.from('menu_items').select('id,name_en,name_bn,price,is_available,category_id,image_url').order('name_en');
@@ -793,7 +857,15 @@ function renderAdminDashboard(){
  $('dashPendingOrders').textContent=String(pending);
  $('dashTodaySales').textContent=money(sales);
  const recent=list.slice(0,3);
- $('dashRecentOrders').innerHTML=recent.length?'<div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th><th>Time</th></tr></thead><tbody>'+recent.map(o=>'<tr><td>#'+esc(o.id.slice(0,6).toUpperCase())+'</td><td>'+esc(o.customer_name||'Walk-in')+'</td><td>'+money(o.grand_total)+'</td><td><span class="dash-status">'+esc(orderStatusLabel(o.status))+'</span></td><td>'+new Date(o.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+'</td></tr>').join('')+'</tbody></table></div>':'<div class="orders-empty">আজ এখনও কোনো অর্ডার নেই।</div>';
+ $('dashRecentOrders').innerHTML=recent.length?recent.map(o=>{
+  const table=Array.isArray(o.restaurant_tables)?o.restaurant_tables[0]:o.restaurant_tables;
+  const place=o.order_type==='dine_in'?(table?.table_code||'Table'):orderTypeLabel(o.order_type);
+  const items=(Array.isArray(o.order_items)?o.order_items:[]).map(i=>i.item_name).join(', ');
+  const time=new Date(o.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  return '<article class="dash-recent-card"><span class="dash-dish-icon">♨</span><div class="dash-recent-info"><strong>'+esc(place)+' · '+esc(o.customer_name||'Customer')+'</strong><span>'+esc(items||'নতুন অর্ডার এসেছে!')+'</span></div><b class="dash-price">'+money(o.grand_total)+'</b><small class="dash-time">'+esc(time)+'</small></article>';
+ }).join(''):'<div class="orders-empty">আজ এখনও কোনো অর্ডার নেই।</div>';
+ const newest=list[0];
+ $('dashAlertText').textContent=newest?((Array.isArray(newest.restaurant_tables)?newest.restaurant_tables[0]?.table_code:newest.restaurant_tables?.table_code)||orderTypeLabel(newest.order_type))+' · '+((newest.order_items||[]).map(i=>i.item_name).join(', ')||'নতুন অর্ডার'):'নতুন অর্ডারের খবর এখানে দেখা যাবে।';
 }
 function renderAdminOrders(){
  const list=adminOrders.filter(o=>(orderFilter==='all'||(orderFilter==='active'?['accepted','preparing','ready'].includes(o.status):o.status===orderFilter))&&(orderTypeFilter==='all'||o.order_type===orderTypeFilter));
@@ -919,8 +991,28 @@ function speakNewOrder(){
  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('পেটুকপাড়ায় নতুন অর্ডার এসেছে');u.lang='bn-IN';u.rate=.92;window.speechSynthesis.speak(u)}catch(e){console.warn('Voice alert:',e)}
 }
 $('testVoiceAlert').onclick=()=>{speakNewOrder();$('voiceAlertStatus').textContent='টেস্ট অ্যালার্ট চালানো হয়েছে। ফোনের মিডিয়া ভলিউম পরীক্ষা করুন।'};
-$('voiceAlertToggle').checked=localStorage.getItem('petukparaVoiceAlert')!=='off';
-$('voiceAlertToggle').onchange=()=>{localStorage.setItem('petukparaVoiceAlert',$('voiceAlertToggle').checked?'on':'off');$('voiceAlertStatus').textContent=$('voiceAlertToggle').checked?'ভয়েস অ্যালার্ট চালু আছে।':'ভয়েস অ্যালার্ট বন্ধ আছে।'};
+const voiceEnabled=()=>localStorage.getItem('petukparaVoiceAlert')!=='off';
+const notifyEnabled=()=>localStorage.getItem('petukparaShowNotifications')==='on';
+function syncAlertControls(){
+ ['voiceAlertToggle','dashVoiceToggle','dashVoiceSettingsToggle'].forEach(id=>{if($(id))$(id).checked=voiceEnabled()});
+ if($('dashNotifyToggle'))$('dashNotifyToggle').checked=notifyEnabled();
+}
+function setVoiceAlert(on){
+ localStorage.setItem('petukparaVoiceAlert',on?'on':'off');syncAlertControls();
+ if($('voiceAlertStatus'))$('voiceAlertStatus').textContent=on?'ভয়েস অ্যালার্ট চালু আছে।':'ভয়েস অ্যালার্ট বন্ধ আছে।';
+}
+syncAlertControls();
+['voiceAlertToggle','dashVoiceToggle','dashVoiceSettingsToggle'].forEach(id=>{if($(id))$(id).onchange=()=>setVoiceAlert($(id).checked)});
+async function setBrowserNotifications(on){
+ if(!on){localStorage.setItem('petukparaShowNotifications','off');syncAlertControls();return}
+ if(!('Notification'in window)){alert('এই ব্রাউজারে Notification সমর্থিত নয়।');localStorage.setItem('petukparaShowNotifications','off');syncAlertControls();return}
+ const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+ const ok=permission==='granted';localStorage.setItem('petukparaShowNotifications',ok?'on':'off');syncAlertControls();
+ if(!ok)alert('Notification অনুমতি দেওয়া হয়নি। Chrome-এর Site Settings থেকে অনুমতি দিন।');
+}
+if($('dashNotifyToggle'))$('dashNotifyToggle').onchange=()=>setBrowserNotifications($('dashNotifyToggle').checked);
+if($('testVoiceAlertDash'))$('testVoiceAlertDash').onclick=()=>speakNewOrder();
+
 async function checkNewOrderAlert(){
  if(!isAdmin)return;
  try{
@@ -928,7 +1020,7 @@ async function checkNewOrderAlert(){
   if(error||!data?.length)return;
   const newest=data[0];
   if(lastAlertOrderId===null){lastAlertOrderId=newest.id;voiceAlertReady=true;return;}
-  if(voiceAlertReady&&newest.id!==lastAlertOrderId){lastAlertOrderId=newest.id;speakNewOrder();if('Notification'in window&&Notification.permission==='granted')new Notification('পেটুকপাড়া',{body:'নতুন অর্ডার এসেছে'});}
+  if(voiceAlertReady&&newest.id!==lastAlertOrderId){lastAlertOrderId=newest.id;speakNewOrder();if(notifyEnabled()&&'Notification'in window&&Notification.permission==='granted')new Notification('পেটুকপাড়া',{body:'নতুন অর্ডার এসেছে'});}
  }catch(e){console.warn('Order alert check:',e)}
 }
 // Orders refresh automatically while the admin is signed in and viewing Orders.
