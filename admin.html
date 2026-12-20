@@ -302,6 +302,13 @@ body.admin-page .dash-actions .teal{background:#09a4a6}
 @media(max-width:390px){body.admin-page .dash-stats{gap:6px}body.admin-page .dash-stat{min-height:104px;padding:9px 4px}body.admin-page .dash-stat small{font-size:10px}body.admin-page .dash-stat strong{font-size:20px}body.admin-page .dash-actions{gap:7px}body.admin-page .dash-actions button{min-height:78px}}
 
 /* Counter card design approved by restaurant owner */
+body.admin-page .pos-checkout{margin-top:16px;padding:16px;border:2px solid #e8d5ae;border-radius:20px;background:linear-gradient(145deg,#fffdf7,#fff7e6)}
+body.admin-page .pos-checkout h4{margin:0 0 12px;font-size:17px;color:#10264a}
+body.admin-page .pos-pay-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body.admin-page .pos-pay{border:2px solid #dfe5ed;border-radius:15px;background:#fff;padding:14px 8px;font-size:17px;font-weight:900;color:#142746}
+body.admin-page .pos-pay small{display:block;font-size:12px;font-weight:600;color:#718096;margin-top:4px}
+body.admin-page .pos-pay.active{border-color:#0b8d59;background:#eafaf2;box-shadow:0 0 0 2px #0b8d5918}
+body.admin-page .pos-print-btn{margin-top:8px;background:linear-gradient(110deg,#0b1d40,#174c7d);color:#fff;font-size:17px;padding:16px}
 body.admin-page #adminPosSection .pos-food-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
 body.admin-page #adminPosSection .pos-food-card{border:1px solid #e5e0d5!important;border-radius:22px!important;box-shadow:0 7px 18px #17223512!important}
 body.admin-page #adminPosSection .pos-food-photo{height:clamp(185px,48vw,225px)!important}
@@ -402,8 +409,6 @@ body.admin-page #adminPosSection{padding-bottom:calc(145px + env(safe-area-inset
      <div class="field"><label>Customer Name (optional)</label><input id="posCustomerName" placeholder="Walk-in Customer"></div>
      <div class="field"><label>Order Type</label><select id="posOrderType"><option value="dine_in">Dine In · দোকানে খাবেন</option><option value="takeaway">Takeaway · পার্সেল</option></select></div>
      <div class="field" id="posTableWrap"><label>Table</label><select id="posTable"><option value="">টেবিল বাছুন</option><option>TABLE01</option><option>TABLE02</option><option>TABLE03</option><option>TABLE04</option><option>TABLE05</option><option>TABLE06</option><option>TABLE07</option><option>TABLE08</option><option>TABLE09</option><option>TABLE10</option><option>TABLE11</option><option>TABLE12</option></select></div>
-     <div class="field"><label>Payment Method</label><select id="posPaymentMethod"><option value="cash">Cash</option><option value="upi">UPI</option></select></div>
-     <div class="field"><label>Payment Status</label><select id="posPaymentStatus"><option value="paid">Paid · টাকা নেওয়া হয়েছে</option><option value="pending">Pending · পরে দেবেন</option></select></div>
      <div class="field wide"><label>Note (optional)</label><input id="posNotes" placeholder="বিশেষ নির্দেশ"></div>
     </div>
     <div class="pos-menu-head"><div><h4 style="margin:0">🍽️ Our Menu · খাবার বেছে নিন</h4><p class="hint" style="margin:4px 0 0">Customer App-এর একই ছবি, নাম ও দাম</p></div><span id="posFoodCount" class="pos-count">0 foods</span></div>
@@ -413,7 +418,17 @@ body.admin-page #adminPosSection{padding-bottom:calc(145px + env(safe-area-inset
     <div class="pos-bill-heading"><h4>🛒 বিলের খাবার</h4><span id="posBillItemCount">0 items</span></div>
     <div id="posCartLines"><p class="hint">এখনও কোনো খাবার যোগ করা হয়নি।</p></div>
     <div class="total"><span>মোট বিল</span><span id="posTotal">₹0</span></div>
-    <button type="button" class="primary" id="posCreatePrint" style="width:100%">SAVE ORDER & PRINT BILL</button>
+    <div class="pos-checkout" id="posCheckout">
+     <h4>💳 পেমেন্ট পদ্ধতি বেছে নিন</h4>
+     <div class="pos-pay-options">
+      <button type="button" class="pos-pay active" data-pos-pay="cash">💵 CASH <small>নগদ টাকা</small></button>
+      <button type="button" class="pos-pay" data-pos-pay="upi">📱 UPI <small>অনলাইন পেমেন্ট</small></button>
+     </div>
+     <div class="field"><label>Payment Status</label><select id="posPaymentStatus"><option value="paid">Paid · টাকা নেওয়া হয়েছে</option><option value="pending">Pending · পরে দেবেন</option></select></div>
+     <select id="posPaymentMethod" class="hide" aria-hidden="true" tabindex="-1"><option value="cash" selected>Cash</option><option value="upi">UPI</option></select>
+     <button type="button" class="primary pos-print-btn" id="posCreatePrint">🖨️ SAVE ORDER & PRINT BILL</button>
+     <p class="hint">অর্ডার সংরক্ষিত হওয়ার পর বিল প্রিন্ট উইন্ডো খুলবে।</p>
+    </div>
     <p id="posMessage" class="hint" aria-live="polite"></p>
    </section>
    <section class="orders-admin admin-tab-panel" id="adminOrdersSection">
@@ -668,6 +683,10 @@ function renderPosCart(){
 }
 $('posViewBill').onclick=()=>{$('posCartLines').scrollIntoView({behavior:'smooth',block:'center'});};
 
+document.querySelectorAll('[data-pos-pay]').forEach(b=>b.onclick=()=>{
+ $('posPaymentMethod').value=b.dataset.posPay;
+ document.querySelectorAll('[data-pos-pay]').forEach(x=>x.classList.toggle('active',x===b));
+});
 $('posSearch').oninput=renderPosFoods;
 $('posOrderType').onchange=()=>{$('posTableWrap').classList.toggle('hide',$('posOrderType').value!=='dine_in')};
 $('posCreatePrint').onclick=async()=>{
