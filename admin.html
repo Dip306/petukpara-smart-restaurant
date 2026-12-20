@@ -432,6 +432,32 @@ body.admin-page #adminSettingsSection .customer-card{margin:10px 0!important}
  body.admin-page .admin-bottom-nav{left:5px!important;right:5px!important}
 }
 
+
+/* FIX: keep all four bottom navigation destinations visible on mobile */
+body.admin-page nav.admin-tabs.admin-bottom-nav{
+ position:fixed!important;display:grid!important;left:10px!important;right:auto!important;
+ width:calc(100vw - 20px)!important;max-width:900px!important;box-sizing:border-box!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch!important;
+ bottom:calc(8px + env(safe-area-inset-bottom))!important;z-index:999!important;
+ transform:none!important;margin:0!important;padding:7px!important;gap:5px!important;overflow:visible!important
+}
+body.admin-page nav.admin-tabs.admin-bottom-nav>.admin-tab{
+ display:flex!important;visibility:visible!important;opacity:1!important;width:100%!important;
+ min-width:0!important;max-width:none!important;grid-column:auto!important;flex:none!important;
+ align-items:center!important;justify-content:center!important;min-height:60px!important;
+ padding:5px 2px!important;white-space:normal!important;overflow:visible!important
+}
+body.admin-page nav.admin-tabs.admin-bottom-nav>.admin-tab span{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ font-size:clamp(9px,2.5vw,12px)!important;white-space:normal!important;
+ text-align:center!important;line-height:1.15!important
+}
+body.admin-page #posCartFloat{z-index:45!important}
+body.admin-page #adminForm{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
+@media(min-width:920px){
+ body.admin-page nav.admin-tabs.admin-bottom-nav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(900px,calc(100vw - 32px))!important}
+}
+
 </style>
 </head>
 <body class="admin-page">
