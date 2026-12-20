@@ -695,6 +695,8 @@ $('posCreatePrint').onclick=async()=>{
  if(!items.length){alert('আগে বিলের খাবার যোগ করুন।');return}
  const type=$('posOrderType').value,table=$('posTable').value;
  if(type==='dine_in'&&!table){alert('দোকানে বসে খেলে টেবিল বেছে নিন।');return}
+ const printWindow=window.open('','_blank','width=420,height=700');
+ if(!printWindow){alert('বিল প্রিন্ট করতে Browser-এর Pop-ups allow করুন।');return}
  const btn=$('posCreatePrint'),msg=$('posMessage');btn.disabled=true;msg.textContent='অর্ডার সংরক্ষণ হচ্ছে...';
  try{
   const {data,error}=await db.rpc('create_admin_pos_order',{p_order_type:type,p_customer_name:$('posCustomerName').value.trim()||'Walk-in Customer',p_customer_phone:null,p_delivery_address:null,p_table_code:type==='dine_in'?table:null,p_items:items,p_notes:$('posNotes').value.trim()||null});
@@ -706,8 +708,8 @@ $('posCreatePrint').onclick=async()=>{
   posCart={};$('posCustomerName').value='';$('posNotes').value='';$('posTable').value='';renderPosCart();
   await loadAdminOrders();
   const order=adminOrders.find(o=>o.id===data);
-  if(order)printOrderBill(data);else msg.textContent='অর্ডার সংরক্ষিত হয়েছে। Orders ট্যাবে গিয়ে Print Bill চাপুন।';
- }catch(e){console.error(e);msg.textContent='সমস্যা: '+(e.message||e);alert('বিল তৈরি হয়নি: '+(e.message||e))}
+  if(order)printOrderBill(data,printWindow);else{printWindow.close();msg.textContent='অর্ডার সংরক্ষিত হয়েছে। Orders ট্যাবে গিয়ে Print Bill চাপুন।'}
+ }catch(e){printWindow.close();console.error(e);msg.textContent='সমস্যা: '+(e.message||e);alert('বিল তৈরি হয়নি: '+(e.message||e))}
  finally{btn.disabled=false}
 };
 async function loadAdminOrders(){
@@ -745,14 +747,14 @@ function renderAdminOrders(){
  $('adminOrders').querySelectorAll('[data-order-save]').forEach(b=>b.onclick=()=>saveOrderUpdate(b.dataset.orderSave));
  $('adminOrders').querySelectorAll('[data-order-print]').forEach(b=>b.onclick=()=>printOrderBill(b.dataset.orderPrint));
 }
-function printOrderBill(id){
+function printOrderBill(id,existingWindow=null){
  const o=adminOrders.find(x=>x.id===id);if(!o)return;
  const t=Array.isArray(o.restaurant_tables)?o.restaurant_tables[0]:o.restaurant_tables;
  const items=Array.isArray(o.order_items)?o.order_items:[];
  const rows=items.map(i=>'<tr><td>'+esc(i.item_name)+'</td><td>'+Number(i.quantity)+'</td><td>'+money(i.unit_price)+'</td><td>'+money(i.line_total)+'</td></tr>').join('');
  const date=new Date(o.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
  const place=o.order_type==='dine_in'?'Table: '+esc(t?.table_code||'—'):(o.order_type==='delivery'?'Home Delivery':'Takeaway / Parcel');
- const w=window.open('','_blank','width=420,height=700');if(!w){alert('Print window blocked. Browser popup allow করুন।');return}
+ const w=existingWindow||window.open('','_blank','width=420,height=700');if(!w){alert('Print window blocked. Browser popup allow করুন।');return}
  const html=['<!doctype html><html><head><meta charset="utf-8"><title>Petukpara Bill</title><style>@page{size:58mm auto;margin:2mm}body{font:12px Arial,sans-serif;width:54mm;margin:0 auto;color:#111}h2{text-align:center;font-size:17px}table{width:100%;border-collapse:collapse;font-size:11px}td,th{padding:4px 1px;text-align:left;border-bottom:1px dotted #aaa}.center{text-align:center}.total{text-align:right;font-weight:bold;font-size:15px}</style></head><body>',
  '<h2>পেটুকপাড়া</h2><p class="center">Chinese & Indian Restaurant<br>বেলতলী বাজার, গোসাবা</p><hr>',
  '<p>Bill: '+esc(o.id.slice(0,8).toUpperCase())+'<br>Date: '+esc(date)+'<br>'+place+'<br>Name: '+esc(o.customer_name||'Customer')+'</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amt</th></tr>'+rows+'</table>',
