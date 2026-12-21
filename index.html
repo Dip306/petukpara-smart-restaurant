@@ -187,7 +187,7 @@ $('cartOverlay').addEventListener('click',e=>{if(e.target===$('cartOverlay'))$('
 document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{orderType=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('active',x===b));$('dineFields').classList.toggle('hide',orderType!=='dine_in');$('deliveryFields').classList.toggle('hide',orderType!=='delivery')});
 $('applyCoupon').onclick=async()=>{const code=$('couponCode').value.trim();if(!code){$('couponMessage').textContent='কুপন কোড লিখুন।';return}const {data,error}=await db.rpc('validate_customer_coupon',{p_code:code,p_subtotal:cartSum()});if(error){$('couponMessage').textContent='কুপন যাচাই করা যায়নি: '+error.message;return}const result=Array.isArray(data)?data[0]:data;if(!result?.valid){couponDiscount=0;appliedCoupon='';$('couponMessage').textContent=result?.message||'কুপনটি গ্রহণযোগ্য নয়।'}else{couponDiscount=Number(result.discount||0);appliedCoupon=result.code||code;$('couponMessage').textContent=result.message+' ছাড়: '+money(couponDiscount)}renderCart()}
 let resumeOrderAfterAuth=false;
-function normalizeCustomerPhone(v){return String(v||'').replace(/\\D/g,'').replace(/^91(?=\\d{10}$)/,'')}
+function normalizeCustomerPhone(v){return String(v||'').replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'')}
 function openCustomerAuth(resume=false){resumeOrderAfterAuth=resume;$('customerAuthOverlay').classList.add('show');$('customerAuthMessage').textContent=''}
 $('customerAccountOpen').onclick=()=>openCustomerAuth(false);
 $('customerAuthClose').onclick=()=>$('customerAuthOverlay').classList.remove('show');
@@ -195,7 +195,7 @@ $('myOrdersClose').onclick=()=>$('myOrdersOverlay').classList.remove('show');
 $('myOrdersOpen').onclick=loadMyOrders;
 async function customerAuth(mode){
  const phone=normalizeCustomerPhone($('customerAuthPhone').value),password=$('customerAuthPassword').value,name=$('customerAuthName').value.trim();
- if(!/^\\d{10}$/.test(phone)||password.length<8){$('customerAuthMessage').textContent='সঠিক ১০ সংখ্যার নম্বর ও অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।';return}
+ if(!/^\d{10}$/.test(phone)||password.length<8){$('customerAuthMessage').textContent='সঠিক ১০ সংখ্যার নম্বর ও অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।';return}
  const b=$(mode==='signup'?'customerSignUp':'customerSignIn');b.disabled=true;
  try{
   let result;
