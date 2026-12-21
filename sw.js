@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "petukpara-app-v12";
+const CACHE_NAME = "petukpara-app-v13";
 
 const FILES_TO_CACHE = [
   "/petukpara-smart-restaurant/",
