@@ -38,6 +38,7 @@ header{background:linear-gradient(180deg,#06142f 0%,#071b3c 58%,#f3b900 58%,#f3b
    <button onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠 Home</button>
    <button onclick="document.getElementById('menuSection').scrollIntoView({behavior:'smooth'})">🍴 Menu</button>
    <button onclick="document.getElementById('viewCart').click()">🛒 Cart</button>
+   <button id="trackOpen">📦 Track Order</button>
    <button class="admin-open" id="adminOpen" onclick="window.location.href='./admin.html'">♟ Admin Login</button>
   </nav>
  </div>
@@ -104,6 +105,13 @@ header{background:linear-gradient(180deg,#06142f 0%,#071b3c 58%,#f3b900 58%,#f3b
  <div class="field"><label>Notes (optional)</label><textarea id="notes" placeholder="বিশেষ কোনো নির্দেশ থাকলে লিখুন"></textarea></div>
  <div class="success" id="orderSuccess"></div><button class="primary" id="placeOrder">PLACE ORDER</button>
 </div></div>
+<div class="overlay" id="trackOverlay"><div class="sheet">
+ <div class="sheet-head"><h3>Track Order / Reorder</h3><button class="close" id="trackClose">×</button></div>
+ <p class="hint">অর্ডার করার পর পাওয়া Order ID এবং অর্ডারে দেওয়া ১০ সংখ্যার ফোন নম্বর লিখুন।</p>
+ <div class="field"><label>Order ID</label><input id="trackOrderId" placeholder="সম্পূর্ণ Order ID"></div>
+ <div class="field"><label>Phone Number</label><input id="trackPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div>
+ <button class="primary" id="trackSubmit">TRACK ORDER</button><div id="trackResult" style="margin-top:14px"></div>
+ </div></div>
 <div class="overlay" id="loginOverlay"><div class="sheet">
  <div class="sheet-head"><h3>Admin Login</h3><button class="close" id="loginClose">×</button></div>
  <p class="hint">আপনার Supabase Admin Email ও Password দিয়ে লগইন করুন।</p>
@@ -165,6 +173,11 @@ function renderCart(){
  $('cartItems').querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{cart[b.dataset.plus]++;renderCart();renderCartBar()});
 }
 $('search').addEventListener('input',renderFoods);
+$('trackOpen').onclick=()=>{$('trackOverlay').classList.add('show');$('trackResult').innerHTML=''};
+$('trackClose').onclick=()=>$('trackOverlay').classList.remove('show');
+$('trackOverlay').addEventListener('click',e=>{if(e.target===$('trackOverlay'))$('trackOverlay').classList.remove('show')});
+$('trackSubmit').onclick=trackCustomerOrder;
+async function trackCustomerOrder(){const id=$('trackOrderId').value.trim(),phone=$('trackPhone').value.trim();if(!id||!/^[0-9]{10}$/.test(phone)){$('trackResult').textContent='Order ID এবং সঠিক ১০ সংখ্যার ফোন নম্বর দিন।';return}$('trackSubmit').disabled=true;$('trackSubmit').textContent='LOADING...';$('trackResult').textContent='অর্ডারের তথ্য খোঁজা হচ্ছে...';try{const {data,error}=await db.rpc('get_customer_order_details',{p_order_id:id,p_customer_phone:phone});if(error)throw error;const o=data,items=Array.isArray(o.items)?o.items:[];const labels={pending:'অর্ডার গ্রহণের অপেক্ষায়',accepted:'অর্ডার গ্রহণ করা হয়েছে',preparing:'খাবার তৈরি হচ্ছে',ready:'অর্ডার প্রস্তুত',completed:'অর্ডার সম্পন্ন',cancelled:'অর্ডার বাতিল'};$('trackResult').innerHTML='<div style="background:#f3f6fa;padding:14px;border-radius:12px"><b>Order Status: '+esc(labels[o.status]||o.status)+'</b><p style="margin:8px 0">Payment: '+esc(o.payment_method||'—')+' · '+esc(o.payment_status||'pending')+'</p><p style="margin:8px 0">Total: <b>'+money(o.grand_total)+'</b></p><div>'+items.map(x=>'<div>'+esc(x.item_name)+' × '+Number(x.quantity)+' — '+money(x.line_total)+'</div>').join('')+'</div><button class="primary" type="button" id="reorderItems" style="margin-top:12px">REORDER THESE ITEMS</button></div>';$('reorderItems').onclick=()=>{let added=0;for(const item of items){const food=foods.find(x=>x.id===item.menu_item_id&&x.is_available);if(food){cart[food.id]=(cart[food.id]||0)+Number(item.quantity);added++}}if(added){renderCartBar();renderCart();$('trackOverlay').classList.remove('show');$('cartOverlay').classList.add('show')}else{$('trackResult').insertAdjacentHTML('beforeend','<p class="hint">এই অর্ডারের খাবারগুলো এখন মেনুতে উপলভ্য নেই।</p>')}}}catch(e){$('trackResult').textContent=e.message||'অর্ডারের তথ্য পাওয়া যায়নি।'}finally{$('trackSubmit').disabled=false;$('trackSubmit').textContent='TRACK ORDER'}}
 $('viewCart').onclick=()=>{$('cartOverlay').classList.add('show');$('orderSuccess').style.display='none';renderCart()};
 $('cartClose').onclick=()=>$('cartOverlay').classList.remove('show');
 $('cartOverlay').addEventListener('click',e=>{if(e.target===$('cartOverlay'))$('cartOverlay').classList.remove('show')});
@@ -187,8 +200,9 @@ $('placeOrder').onclick=async()=>{
    const qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data='+encodeURIComponent(upiUri);
    $('orderSuccess').innerHTML='<div style="text-align:center"><b>অর্ডার গ্রহণ করা হয়েছে!</b><br>Order ID: '+esc(orderId)+'<br><div style="font-size:22px;font-weight:800;margin:10px 0">Pay '+money(payable)+'</div><img src="'+qrUrl+'" alt="UPI Payment QR Code" width="220" height="220" style="display:block;margin:12px auto;background:white;padding:8px;border-radius:12px" onerror="this.alt=\'QR লোড হয়নি—UPI App বোতাম ব্যবহার করুন\'"><div style="font-size:13px;margin:8px 0">UPI ID: <b>Q210195207@ybl</b></div><a href="'+upiUri+'" style="display:inline-block;background:#071b3c;color:#ffd21b;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:800">PAY WITH UPI APP</a><p style="font-size:12px;color:#087449;margin:10px 0 0">পেমেন্ট করার পর Admin যাচাই করে Paid করবেন। পেমেন্ট সফল না হলে আবার চেষ্টা করুন।</p></div>';
   }else{
-   $('orderSuccess').textContent='অর্ডার গ্রহণ করা হয়েছে! আপনার Order ID: '+orderId;
+   $('orderSuccess').innerHTML='অর্ডার গ্রহণ করা হয়েছে!<br>আপনার Order ID: <b>'+esc(orderId)+'</b><br><button type="button" id="trackThisOrder" class="edit-btn" style="margin-top:10px">TRACK THIS ORDER</button>';
   }
+  const trackBtn=$('trackThisOrder');if(trackBtn)trackBtn.onclick=()=>{$('trackOrderId').value=orderId;$('trackPhone').value=phone;$('cartOverlay').classList.remove('show');$('trackOverlay').classList.add('show');trackCustomerOrder()};
   cart={};couponDiscount=0;appliedCoupon='';$('couponCode').value='';$('couponMessage').textContent='সক্রিয় কুপন কোড থাকলে এখানে দিন।';renderCart();renderCartBar();$('notes').value='';
  }catch(e){console.error(e);alert('অর্ডার পাঠানো যায়নি: '+(e.message||'Please try again'))}
  finally{btn.disabled=false;btn.textContent='PLACE ORDER'}
