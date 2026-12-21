@@ -230,7 +230,7 @@ async function customerAuth(mode){
  }catch(e){$('customerAuthMessage').textContent=e.message||'অনুরোধটি সম্পন্ন করা যায়নি।'}finally{b.disabled=false}
 }
 function setCustomerAuthMode(mode){const wrap=$('customerAuthNameField');wrap.classList.toggle('customer-register-mode',mode==='signup');$('customerAuthMessage').textContent=mode==='signup'?'নতুন অ্যাকাউন্ট: নাম, মোবাইল ও পাসওয়ার্ড দিন।':'Gmail অথবা মোবাইল নম্বর দিয়ে লগইন করুন।'}
-// Customer auth buttons are handled by the delegated listener below.
+document.addEventListener('click',function(e){const b=e.target.closest('#customerSignIn,#customerSignUp');if(!b)return;e.preventDefault();const mode=b.id==='customerSignUp'?'signup':'signin';if(mode==='signin')setCustomerAuthMode('signin');customerAuth(mode).catch(err=>{$('customerAuthMessage').textContent='সমস্যা হয়েছে: '+(err?.message||'আবার চেষ্টা করুন।')});},true);
 let myOrdersAutoRefresh=null;let myOrdersLoading=false;
 async function loadMyOrders(){
  $('myOrdersOverlay').classList.add('show');
