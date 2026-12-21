@@ -134,20 +134,29 @@ $('shareDeliveryLocation').onclick=async()=>{const b=$('shareDeliveryLocation'),
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadMenu(){
- $('foods').innerHTML='<div class="empty">মেনু লোড হচ্ছে...</div>';
+ const foodBox=$('foods');
+ if(foodBox) foodBox.innerHTML='<div class="empty">মেনু লোড হচ্ছে...</div>';
  try{
-  if(!window.supabase||!db) throw new Error('Supabase সংযোগ তৈরি হয়নি। পেজটি আবার খুলুন।');
+  if(!window.supabase||!db) throw new Error('Supabase library load হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
   const [c,m]=await Promise.all([
    db.from('menu_categories').select('id,name_bn,name_en,sort_order').eq('is_active',true).order('sort_order'),
    db.from('menu_items').select('id,category_id,name_bn,name_en,description,price,image_url,is_available').eq('is_available',true).order('name_en')
   ]);
-  if(c.error) throw new Error('Category: '+c.error.message);
-  if(m.error) throw new Error('Food menu: '+m.error.message);
-  categories=c.data||[];foods=m.data||[];
-  renderCategories();renderFoods();renderAdminCategory();
+  if(c.error) throw new Error('Category load: '+c.error.message);
+  if(m.error) throw new Error('Food menu load: '+m.error.message);
+  categories=Array.isArray(c.data)?c.data:[];
+  foods=Array.isArray(m.data)?m.data:[];
+  // Keep customer menu rendering independent from optional admin controls.
+  try{renderCategories()}catch(uiError){console.error('Category display error:',uiError)}
+  try{renderFoods()}catch(uiError){
+   console.error('Food display error:',uiError);
+   if(foodBox) foodBox.innerHTML='<div class="empty">খাবারের তালিকা এসেছে, কিন্তু দেখানো যাচ্ছে না। পেজটি Refresh করুন।</div>';
+  }
+  try{renderAdminCategory()}catch(adminError){console.warn('Admin category control skipped:',adminError)}
+  if(!foods.length && foodBox) foodBox.innerHTML='<div class="empty">এখন কোনো খাবার উপলভ্য নেই।</div>';
  }catch(e){
   console.error('Menu loading error:',e);
-  $('foods').innerHTML='<div class="empty">মেনু লোড হয়নি। '+esc(e.message||'ইন্টারনেট বা Supabase সংযোগ পরীক্ষা করুন।')+' <button class="primary" onclick="loadMenu()" style="margin-top:12px">RETRY</button></div>';
+  if(foodBox) foodBox.innerHTML='<div class="empty">মেনু লোড হয়নি। '+esc(e.message||'ইন্টারনেট সংযোগ পরীক্ষা করুন।')+' <button class="primary" onclick="loadMenu()" style="margin-top:12px">RETRY</button></div>';
  }
 }
 function renderCategories(){
