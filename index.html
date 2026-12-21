@@ -214,7 +214,7 @@ async function customerAuth(mode){
   if(resumeOrderAfterAuth){resumeOrderAfterAuth=false;$('placeOrder').click()}
  }catch(e){$('customerAuthMessage').textContent=e.message||'লগইন করা যায়নি।'}finally{b.disabled=false}
 }
-function setCustomerAuthMode(mode){const wrap=$('customerAuthNameField');wrap.style.display=mode==='signup'?'':'none';$('customerAuthMessage').textContent=mode==='signup'?'নতুন অ্যাকাউন্ট: নাম, মোবাইল ও পাসওয়ার্ড দিন।':'মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন।'}
+function setCustomerAuthMode(mode){const wrap=$('customerAuthNameField');if(mode==='signup'){wrap.style.removeProperty('display');wrap.hidden=false;}else{wrap.hidden=true;wrap.style.setProperty('display','none','important');}$('customerAuthMessage').textContent=mode==='signup'?'নতুন অ্যাকাউন্ট: নাম, মোবাইল ও পাসওয়ার্ড দিন।':'মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন।'}
 $('customerSignIn').onclick=()=>{setCustomerAuthMode('signin');customerAuth('signin')};$('customerSignUp').onclick=()=>{setCustomerAuthMode('signup');customerAuth('signup')};
 let myOrdersAutoRefresh=null;let myOrdersLoading=false;
 async function loadMyOrders(){
