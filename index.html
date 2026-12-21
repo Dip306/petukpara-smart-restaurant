@@ -129,9 +129,9 @@ let favoriteIds=[];try{favoriteIds=JSON.parse(localStorage.getItem('petukpara_fa
 let couponDiscount=0,appliedCoupon='';
 let customerDeliveryCoords=null,deliveryTrackingTimer=null,deliveryTrackingMap=null,deliveryDriverMarker=null,deliveryHomeMarker=null;
 function getCustomerGps(){return new Promise((resolve,reject)=>{if(!navigator.geolocation)return reject(new Error('এই ফোনে GPS Location সমর্থিত নয়।'));navigator.geolocation.getCurrentPosition(pos=>resolve({lat:pos.coords.latitude,lng:pos.coords.longitude}),err=>reject(err),{enableHighAccuracy:true,timeout:20000,maximumAge:0})})}
+const $=id=>document.getElementById(id),money=n=>'₹'+Number(n||0).toFixed(0);
 $('shareDeliveryLocation').onclick=async()=>{const b=$('shareDeliveryLocation'),s=$('deliveryLocationStatus');b.disabled=true;b.textContent='LOCATING...';s.textContent='আপনার GPS অবস্থান খোঁজা হচ্ছে...';try{customerDeliveryCoords=await getCustomerGps();b.textContent='✓ LOCATION SHARED';s.textContent='লোকেশন পাওয়া গেছে। অর্ডারটি সম্পন্ন হলে এই অবস্থান ডেলিভারি কর্মীকে পথ দেখাতে ব্যবহৃত হবে।'}catch(e){customerDeliveryCoords=null;b.textContent='SHARE MY LOCATION';s.textContent='লোকেশন পাওয়া যায়নি: '+(e.message||'GPS অনুমতি দিন।');alert('লোকেশন নেওয়া যায়নি। ফোনের Location চালু করে আবার চেষ্টা করুন।')}finally{b.disabled=false}};
 
-const $=id=>document.getElementById(id),money=n=>'₹'+Number(n||0).toFixed(0);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadMenu(){
  $('foods').innerHTML='<div class="empty">মেনু লোড হচ্ছে...</div>';
