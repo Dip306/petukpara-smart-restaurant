@@ -114,7 +114,7 @@ header{background:linear-gradient(180deg,#06142f 0%,#071b3c 58%,#f3b900 58%,#f3b
  <div class="field"><label>Phone Number</label><input id="trackPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div>
  <button class="primary" id="trackSubmit">TRACK ORDER</button><div id="trackResult" style="margin-top:14px"></div>
  </div></div>
-<div class="overlay" id="customerAuthOverlay"><div class="sheet"><div class="sheet-head"><h3>Customer Login / Register</h3><button class="close" id="customerAuthClose">×</button></div><p class="hint">অর্ডার করতে মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন। নতুন হলে Register করুন।</p><div class="field" id="customerAuthNameField" style="display:none"><label>নাম (নতুন অ্যাকাউন্ট)</label><input id="customerAuthName" autocomplete="name"></div><div class="field"><label>মোবাইল নম্বর</label><input id="customerAuthPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div><div class="field"><label>Password (কমপক্ষে ৮ অক্ষর)</label><input id="customerAuthPassword" type="password" minlength="8" autocomplete="current-password"></div><div style="display:flex;gap:8px"><button class="primary" id="customerSignIn">LOGIN</button><button class="primary" id="customerSignUp">REGISTER</button></div><p class="hint" id="customerAuthMessage"></p></div></div><div class="overlay" id="myOrdersOverlay"><div class="sheet"><div class="sheet-head"><h3>My Orders</h3><button class="close" id="myOrdersClose">×</button></div><p class="hint" id="myOrdersMessage"></p><div id="myOrdersList"></div></div></div>
+<div class="overlay" id="customerAuthOverlay"><div class="sheet"><div class="sheet-head"><h3>Customer Login / Register</h3><button class="close" id="customerAuthClose">×</button></div><p class="hint">অর্ডার করতে মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন। নতুন হলে Register করুন।</p><div class="field" id="customerAuthNameField" style="display:none"><label>নাম (নতুন অ্যাকাউন্ট)</label><input id="customerAuthName" autocomplete="name"></div><div class="field"><label>Gmail অথবা মোবাইল নম্বর</label><input id="customerAuthPhone" type="text" inputmode="email" autocomplete="username" placeholder="Gmail বা 10 digit mobile number"></div><div class="field"><label>Password (কমপক্ষে ৮ অক্ষর)</label><input id="customerAuthPassword" type="password" minlength="8" autocomplete="current-password"></div><div style="display:flex;gap:8px"><button class="primary" id="customerSignIn">LOGIN</button><button class="primary" id="customerSignUp">REGISTER</button></div><p class="hint" id="customerAuthMessage"></p></div></div><div class="overlay" id="myOrdersOverlay"><div class="sheet"><div class="sheet-head"><h3>My Orders</h3><button class="close" id="myOrdersClose">×</button></div><p class="hint" id="myOrdersMessage"></p><div id="myOrdersList"></div></div></div>
  <div class="overlay" id="loginOverlay"><div class="sheet">
  <div class="sheet-head"><h3>Admin Login</h3><button class="close" id="loginClose">×</button></div>
  <p class="hint">আপনার Supabase Admin Email ও Password দিয়ে লগইন করুন।</p>
@@ -188,35 +188,40 @@ document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{orderType=b.d
 $('applyCoupon').onclick=async()=>{const code=$('couponCode').value.trim();if(!code){$('couponMessage').textContent='কুপন কোড লিখুন।';return}const {data,error}=await db.rpc('validate_customer_coupon',{p_code:code,p_subtotal:cartSum()});if(error){$('couponMessage').textContent='কুপন যাচাই করা যায়নি: '+error.message;return}const result=Array.isArray(data)?data[0]:data;if(!result?.valid){couponDiscount=0;appliedCoupon='';$('couponMessage').textContent=result?.message||'কুপনটি গ্রহণযোগ্য নয়।'}else{couponDiscount=Number(result.discount||0);appliedCoupon=result.code||code;$('couponMessage').textContent=result.message+' ছাড়: '+money(couponDiscount)}renderCart()}
 let resumeOrderAfterAuth=false;
 function normalizeCustomerPhone(v){return String(v||'').replace(/\\D/g,'').replace(/^91(?=\\d{10}$)/,'')}
-function openCustomerAuth(resume=false){resumeOrderAfterAuth=resume;setCustomerAuthMode('signin');$('customerAuthOverlay').classList.add('show');$('customerAuthMessage').textContent='মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে LOGIN করুন। নতুন হলে নাম লিখে REGISTER করতে হবে।'}
+function openCustomerAuth(resume=false){resumeOrderAfterAuth=resume;setCustomerAuthMode('signin');$('customerAuthOverlay').classList.add('show');$('customerAuthMessage').textContent='Gmail অথবা ১০ সংখ্যার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে LOGIN করুন।'}
 $('customerAccountOpen').onclick=()=>openCustomerAuth(false);
 $('customerAuthClose').onclick=()=>$('customerAuthOverlay').classList.remove('show');
 $('myOrdersClose').onclick=()=>{$('myOrdersOverlay').classList.remove('show');if(myOrdersAutoRefresh){clearInterval(myOrdersAutoRefresh);myOrdersAutoRefresh=null}};
 $('myOrdersOpen').onclick=loadMyOrders;
-function customerAuthEmail(phone){return phone+'@customer.petukpara.invalid'}
+function customerAuthIdentity(value){
+ const v=String(value||'').trim();
+ if(v.includes('@'))return {email:v.toLowerCase(),phone:null};
+ const phone=normalizeCustomerPhone(v);
+ if(/^\\d{10}$/.test(phone))return {email:phone+'@customer.petukpara.invalid',phone};
+ return null;
+}
 async function customerAuth(mode){
- const phone=normalizeCustomerPhone($('customerAuthPhone').value),password=$('customerAuthPassword').value,name=$('customerAuthName').value.trim();
- if(!/^\\d{10}$/.test(phone)||password.length<8){$('customerAuthMessage').textContent='সঠিক ১০ সংখ্যার নম্বর ও অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।';return}
- if(mode==='signup'&&!name){$('customerAuthMessage').textContent='নতুন অ্যাকাউন্টের জন্য নাম লিখুন।';$('customerAuthName').focus();return}
+ const identity=customerAuthIdentity($('customerAuthPhone').value),password=$('customerAuthPassword').value,name=$('customerAuthName').value.trim();
+ if(!identity||password.length<8){$('customerAuthMessage').textContent='সঠিক Gmail অথবা ১০ সংখ্যার মোবাইল নম্বর এবং অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।';return}
+ if(mode==='signup'&&(!identity.phone||!name)){$('customerAuthMessage').textContent='নতুন অ্যাকাউন্ট REGISTER করতে ১০ সংখ্যার মোবাইল নম্বর ও নাম দিন। Gmail দিয়ে বর্তমানে LOGIN করা যাবে।';$('customerAuthName').focus();return}
  const b=$(mode==='signup'?'customerSignUp':'customerSignIn');b.disabled=true;
  $('customerAuthMessage').textContent=mode==='signup'?'অ্যাকাউন্ট তৈরি হচ্ছে...':'লগইন হচ্ছে...';
  try{
-  const email=customerAuthEmail(phone);
   if(mode==='signup'){
-   const created=await db.functions.invoke('customer-auth-register',{body:{phone,password,name}});
+   const created=await db.functions.invoke('customer-auth-register',{body:{phone:identity.phone,password,name}});
    if(created.error)throw created.error;
    if(created.data?.error)throw new Error(created.data.error);
   }
-  const result=await db.auth.signInWithPassword({email,password});
+  const result=await db.auth.signInWithPassword({email:identity.email,password});
   if(result.error){
-   if(mode==='signin'&&/invalid login credentials|invalid credentials|user not found/i.test(result.error.message||'')){
+   if(mode==='signin'&&identity.phone&&/invalid login credentials|invalid credentials|user not found/i.test(result.error.message||'')){
     setCustomerAuthMode('signup');
-    $('customerAuthMessage').textContent='এই নম্বরে অ্যাকাউন্ট পাওয়া যায়নি। প্রথমবার হলে নাম লিখে REGISTER চাপুন। আগে অ্যাকাউন্ট খুলে থাকলে সঠিক পাসওয়ার্ড দিয়ে আবার LOGIN করুন।';
+    $('customerAuthMessage').textContent='এই মোবাইল নম্বরে অ্যাকাউন্ট না থাকলে নাম লিখে REGISTER করুন। আগে অ্যাকাউন্ট থাকলে সঠিক পাসওয়ার্ড দিয়ে LOGIN করুন।';
     $('customerAuthName').focus();
     return;
    }
    if(mode==='signup'&&/invalid login credentials|invalid credentials/i.test(result.error.message||'')){
-    throw new Error('অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু লগইন সম্পূর্ণ হয়নি। একই নম্বর ও পাসওয়ার্ড দিয়ে LOGIN করুন।');
+    throw new Error('অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু লগইন সম্পূর্ণ হয়নি। একই মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে LOGIN করুন।');
    }
    throw result.error;
   }
@@ -224,7 +229,7 @@ async function customerAuth(mode){
   if(resumeOrderAfterAuth){resumeOrderAfterAuth=false;$('placeOrder').click()}
  }catch(e){$('customerAuthMessage').textContent=e.message||'অনুরোধটি সম্পন্ন করা যায়নি।'}finally{b.disabled=false}
 }
-function setCustomerAuthMode(mode){const wrap=$('customerAuthNameField');wrap.classList.toggle('customer-register-mode',mode==='signup');$('customerAuthMessage').textContent=mode==='signup'?'নতুন অ্যাকাউন্ট: নাম, মোবাইল ও পাসওয়ার্ড দিন।':'মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন।'}
+function setCustomerAuthMode(mode){const wrap=$('customerAuthNameField');wrap.classList.toggle('customer-register-mode',mode==='signup');$('customerAuthMessage').textContent=mode==='signup'?'নতুন অ্যাকাউন্ট: নাম, মোবাইল ও পাসওয়ার্ড দিন।':'Gmail অথবা মোবাইল নম্বর দিয়ে লগইন করুন।'}
 $('customerSignIn').onclick=()=>{setCustomerAuthMode('signin');customerAuth('signin')};$('customerSignUp').onclick=()=>{setCustomerAuthMode('signup');customerAuth('signup')};
 let myOrdersAutoRefresh=null;let myOrdersLoading=false;
 async function loadMyOrders(){
