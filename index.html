@@ -191,7 +191,7 @@ function normalizeCustomerPhone(v){return String(v||'').replace(/\D/g,'').replac
 function openCustomerAuth(resume=false){resumeOrderAfterAuth=resume;$('customerAuthOverlay').classList.add('show');$('customerAuthMessage').textContent=''}
 $('customerAccountOpen').onclick=()=>openCustomerAuth(false);
 $('customerAuthClose').onclick=()=>$('customerAuthOverlay').classList.remove('show');
-$('myOrdersClose').onclick=()=>$('myOrdersOverlay').classList.remove('show');
+$('myOrdersClose').onclick=()=>{$('myOrdersOverlay').classList.remove('show');if(myOrdersAutoRefresh){clearInterval(myOrdersAutoRefresh);myOrdersAutoRefresh=null}};
 $('myOrdersOpen').onclick=loadMyOrders;
 async function customerAuth(mode){
  const phone=normalizeCustomerPhone($('customerAuthPhone').value),password=$('customerAuthPassword').value,name=$('customerAuthName').value.trim();
@@ -208,17 +208,22 @@ async function customerAuth(mode){
  }catch(e){$('customerAuthMessage').textContent=e.message||'লগইন করা যায়নি।'}finally{b.disabled=false}
 }
 $('customerSignIn').onclick=()=>customerAuth('signin');$('customerSignUp').onclick=()=>customerAuth('signup');
+let myOrdersAutoRefresh=null;let myOrdersLoading=false;
 async function loadMyOrders(){
  $('myOrdersOverlay').classList.add('show');
+ if(myOrdersLoading)return;myOrdersLoading=true;
  const {data:{session}}=await db.auth.getSession();
  if(!session){$('myOrdersMessage').textContent='নিজের অর্ডার দেখতে আগে লগইন করুন।';$('myOrdersList').innerHTML='<button class="primary" id="ordersLoginBtn">LOGIN</button>';$('ordersLoginBtn').onclick=()=>{ $('myOrdersOverlay').classList.remove('show');openCustomerAuth(false)};return}
  $('myOrdersMessage').textContent='অর্ডার লোড হচ্ছে...';
- const {data,error}=await db.rpc('get_my_customer_orders');if(error){$('myOrdersMessage').textContent=error.message;return}
+ const {data,error}=await db.rpc('get_my_customer_orders');if(error){$('myOrdersMessage').textContent=error.message;myOrdersLoading=false;return}
  const list=Array.isArray(data)?data:[];
  const statusLabels={pending:'অর্ডার গ্রহণের অপেক্ষায়',accepted:'অর্ডার গ্রহণ করা হয়েছে',preparing:'খাবার তৈরি হচ্ছে',ready:'অর্ডার প্রস্তুত',completed:'অর্ডার সম্পন্ন',cancelled:'অর্ডার বাতিল'};
  $('myOrdersMessage').textContent=list.length+'টি অর্ডার পাওয়া গেছে। নিজের অর্ডারের বর্তমান অবস্থা দেখতে TRACK STATUS চাপুন।';
  $('myOrdersList').innerHTML=list.length?list.map(o=>'<article class="order-card" style="margin:12px 0;padding:14px;border:1px solid #dce2ea;border-radius:14px"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(o.order_code||String(o.id).slice(0,8))+'</b><b>'+money(o.grand_total)+'</b></div><p class="order-meta">'+esc(({delivery:'Home Delivery',dine_in:'Dine In',takeaway:'Parcel / Takeaway'})[o.order_type]||o.order_type)+' · '+new Date(o.created_at).toLocaleString('en-IN')+'</p><div style="background:#f3f6fa;border-radius:10px;padding:10px;margin:8px 0"><b>বর্তমান অবস্থা: '+esc(statusLabels[o.status]||o.status)+'</b><div style="font-size:13px;margin-top:5px">Payment: '+esc(o.payment_method||'—')+' · '+esc(o.payment_status||'pending')+'</div></div><div class="order-items">'+(o.items||[]).map(i=>esc(i.item_name)+' × '+Number(i.quantity)).join('<br>')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="edit-btn" data-my-track="'+esc(o.id)+'">TRACK STATUS</button><button class="edit-btn" data-my-reorder="'+esc(o.id)+'">REORDER</button></div></article>').join(''):'<div class="empty">এখনও কোনো অর্ডার করেননি।</div>';
  $('myOrdersList').querySelectorAll('[data-my-track]').forEach(b=>b.onclick=()=>{loadMyOrders()});
+ myOrdersLoading=false;
+ if(myOrdersAutoRefresh)clearInterval(myOrdersAutoRefresh);
+ myOrdersAutoRefresh=setInterval(()=>{if($('myOrdersOverlay').classList.contains('show'))loadMyOrders();else{clearInterval(myOrdersAutoRefresh);myOrdersAutoRefresh=null}},10000);
  $('myOrdersList').querySelectorAll('[data-my-reorder]').forEach(b=>b.onclick=()=>{const o=list.find(x=>x.id===b.dataset.myReorder);let n=0;for(const i of o.items||[]){const food=foods.find(x=>x.id===i.menu_item_id&&x.is_available);if(food){cart[food.id]=(cart[food.id]||0)+Number(i.quantity);n++}}if(n){renderCartBar();renderCart();$('myOrdersOverlay').classList.remove('show');$('cartOverlay').classList.add('show')}else $('myOrdersMessage').textContent='এই অর্ডারের খাবার এখন মেনুতে নেই।'});
 }
 $('placeOrder').onclick=async()=>{
