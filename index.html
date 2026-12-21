@@ -97,7 +97,7 @@ header{background:linear-gradient(180deg,#06142f 0%,#071b3c 58%,#f3b900 58%,#f3b
   <div class="field"><label>Your Name</label><input id="custName" placeholder="আপনার নাম"></div>
   <div class="field"><label>Phone Number</label><input id="custPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div>
   <div class="field"><label>Delivery Address</label><textarea id="custAddress" placeholder="সম্পূর্ণ ঠিকানা লিখুন"></textarea></div>
-  <div class="field" style="padding:12px;border:1px solid #dce2ea;border-radius:12px;background:#f8fbff"><label>📍 Delivery Live Location / ডেলিভারি লোকেশন</label><button type="button" id="shareDeliveryLocation" class="edit-btn" style="width:100%;background:#0b315f;color:#fff">SHARE MY LOCATION</button><p class="hint" id="deliveryLocationStatus">অর্ডার করার আগে আপনার বাড়ির GPS লোকেশন শেয়ার করুন। এই লোকেশন শুধু আপনার অর্ডারের ডেলিভারি ট্র্যাকিংয়ে ব্যবহার হবে।</p></div>
+  <div class="field" style="padding:12px;border:1px solid #dce2ea;border-radius:12px;background:#f8fbff"><label>📍 Delivery Live Location / ডেলিভারি লোকেশন</label><button type="button" id="shareDeliveryLocation" class="edit-btn" style="width:100%;background:#0b315f;color:#fff">SHARE MY LOCATION</button><p class="hint" id="deliveryLocationStatus">যে ঠিকানায় খাবার পৌঁছবে, সেই ঠিকানায় দাঁড়িয়ে GPS লোকেশন শেয়ার করুন। এটি শুধু আপনার অর্ডারের ডেলিভারি ট্র্যাকিংয়ে ব্যবহার হবে।</p></div>
   <div class="field"><label>Payment Method</label><select id="paymentMethod"><option value="cod">Cash on Delivery</option><option value="upi">UPI (pay before delivery)</option></select></div>
   <p class="hint">কাছাকাছি ডেলিভারি ফ্রি হতে পারে। দূরের ক্ষেত্রে ডেলিভারি চার্জ আগে ফোনে জানিয়ে সম্মতি নেওয়া হবে। UPI বেছে নিলে অর্ডারের পর QR কোড বা UPI App দিয়ে পেমেন্ট করতে পারবেন।</p>
   <div style="display:flex;gap:14px;flex-wrap:wrap"><a href="tel:9093244008" style="color:#087a4b;font-weight:700;font-size:13px">☎ Call restaurant</a><a href="https://wa.me/919093244008" target="_blank" rel="noopener" style="color:#16865b;font-weight:700;font-size:13px">WhatsApp message</a></div>
@@ -193,14 +193,14 @@ async function refreshDeliveryTracking(){
  if(d.driver_lat!=null&&d.driver_lng!=null){
   const driver={lat:Number(d.driver_lat),lng:Number(d.driver_lng)},home=d.customer_lat!=null?{lat:Number(d.customer_lat),lng:Number(d.customer_lng)}:null;
   if(deliveryTrackingMap){if(!deliveryDriverMarker)deliveryDriverMarker=L.marker([driver.lat,driver.lng]).addTo(deliveryTrackingMap).bindPopup('ডেলিভারি কর্মী');else deliveryDriverMarker.setLatLng([driver.lat,driver.lng]);const pts=[[driver.lat,driver.lng]];if(home){if(!deliveryHomeMarker)deliveryHomeMarker=L.marker([home.lat,home.lng]).addTo(deliveryTrackingMap).bindPopup('আপনার ডেলিভারি ঠিকানা');else deliveryHomeMarker.setLatLng([home.lat,home.lng]);pts.push([home.lat,home.lng])}deliveryTrackingMap.fitBounds(pts,{padding:[28,28],maxZoom:15})}
-  if(home){const km=distanceKm(driver,home);el.textContent='কর্মীর লাইভ অবস্থান আপডেট হচ্ছে · সোজা দূরত্ব প্রায় '+km.toFixed(1)+' কিমি · আনুমানিক সময় '+Math.max(2,Math.round(km/20*60))+' মিনিট। রাস্তার প্রকৃত দূরত্ব/সময় ভিন্ন হতে পারে.'}else el.textContent='ডেলিভারি কর্মীর লাইভ অবস্থান আপডেট হচ্ছে।';
+  if(home){const km=distanceKm(driver,home),age=d.updated_at?Math.max(0,Math.floor((Date.now()-new Date(d.updated_at).getTime())/1000)):0,live=age>45?' · শেষ আপডেট '+age+' সেকেন্ড আগে':' · লাইভ';el.textContent='কর্মীর অবস্থান'+live+' · সোজা দূরত্ব প্রায় '+km.toFixed(1)+' কিমি · আনুমানিক সময় '+Math.max(2,Math.round(km/20*60))+' মিনিট। রাস্তার প্রকৃত দূরত্ব/সময় ভিন্ন হতে পারে.'}else el.textContent='ডেলিভারি কর্মীর লাইভ অবস্থান আপডেট হচ্ছে।';
  }else el.textContent='ডেলিভারি এখনও শুরু হয়নি। কর্মী START DELIVERY GPS চাপলে লাইভ লোকেশন দেখা যাবে।';
  if(['completed','cancelled'].includes(d.status))stopDeliveryTrackingPoll();
 }
 async function trackCustomerOrder(){
  const id=$('trackOrderId').value.trim(),phone=$('trackPhone').value.trim();
  if(!id||(phone&&!/^[0-9]{10}$/.test(phone))){$('trackResult').textContent='Order ID দিন। ফোন নম্বর লিখলে সেটি ১০ সংখ্যার হতে হবে।';return}
- stopDeliveryTrackingPoll();deliveryPollOrder=null;deliveryPollPhone=null;
+ stopDeliveryTrackingPoll();if(deliveryTrackingMap){deliveryTrackingMap.remove();deliveryTrackingMap=null;deliveryDriverMarker=null;deliveryHomeMarker=null}deliveryPollOrder=null;deliveryPollPhone=null;
  $('trackSubmit').disabled=true;$('trackSubmit').textContent='LOADING...';$('trackResult').textContent='অর্ডারের তথ্য খোঁজা হচ্ছে...';
  try{
   const {data,error}=await db.rpc('get_customer_order_details',{p_order_id:id,p_customer_phone:phone||null});if(error)throw error;
