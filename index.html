@@ -213,7 +213,7 @@ async function loadMyOrders(){
  $('myOrdersOverlay').classList.add('show');
  if(myOrdersLoading)return;myOrdersLoading=true;
  const {data:{session}}=await db.auth.getSession();
- if(!session){$('myOrdersMessage').textContent='নিজের অর্ডার দেখতে আগে লগইন করুন।';$('myOrdersList').innerHTML='<button class="primary" id="ordersLoginBtn">LOGIN</button>';$('ordersLoginBtn').onclick=()=>{ $('myOrdersOverlay').classList.remove('show');openCustomerAuth(false)};return}
+ if(!session){myOrdersLoading=false;$('myOrdersMessage').textContent='নিজের অর্ডার দেখতে আগে লগইন করুন।';$('myOrdersList').innerHTML='<button class="primary" id="ordersLoginBtn">LOGIN</button>';$('ordersLoginBtn').onclick=()=>{ $('myOrdersOverlay').classList.remove('show');openCustomerAuth(false)};return}
  $('myOrdersMessage').textContent='অর্ডার লোড হচ্ছে...';
  const {data,error}=await db.rpc('get_my_customer_orders');if(error){$('myOrdersMessage').textContent=error.message;myOrdersLoading=false;return}
  const list=Array.isArray(data)?data:[];
