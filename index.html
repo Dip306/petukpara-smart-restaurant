@@ -193,16 +193,23 @@ $('customerAccountOpen').onclick=()=>openCustomerAuth(false);
 $('customerAuthClose').onclick=()=>$('customerAuthOverlay').classList.remove('show');
 $('myOrdersClose').onclick=()=>{$('myOrdersOverlay').classList.remove('show');if(myOrdersAutoRefresh){clearInterval(myOrdersAutoRefresh);myOrdersAutoRefresh=null}};
 $('myOrdersOpen').onclick=loadMyOrders;
+function customerAuthEmail(phone){return phone+'@customer.petukpara.invalid'}
 async function customerAuth(mode){
  const phone=normalizeCustomerPhone($('customerAuthPhone').value),password=$('customerAuthPassword').value,name=$('customerAuthName').value.trim();
  if(!/^\d{10}$/.test(phone)||password.length<8){$('customerAuthMessage').textContent='সঠিক ১০ সংখ্যার নম্বর ও অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।';return}
+ if(mode==='signup'&&!name){$('customerAuthMessage').textContent='নতুন অ্যাকাউন্টের জন্য নাম লিখুন।';return}
  const b=$(mode==='signup'?'customerSignUp':'customerSignIn');b.disabled=true;
+ $('customerAuthMessage').textContent=mode==='signup'?'অ্যাকাউন্ট তৈরি হচ্ছে...':'লগইন হচ্ছে...';
  try{
-  let result;
-  if(mode==='signup'){if(!name){$('customerAuthMessage').textContent='নতুন অ্যাকাউন্টের জন্য নাম লিখুন।';return}result=await db.auth.signUp({phone:'+91'+phone,password,options:{data:{full_name:name}}});}
-  else result=await db.auth.signInWithPassword({phone:'+91'+phone,password});
+  const email=customerAuthEmail(phone);
+  const result=mode==='signup'
+   ?await db.auth.signUp({email,password,options:{data:{full_name:name,phone:'+91'+phone,account_kind:'customer'}}})
+   :await db.auth.signInWithPassword({email,password});
   if(result.error)throw result.error;
-  if(!result.data.session){$('customerAuthMessage').textContent='অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Supabase ফোন OTP চাইছে। OTP বন্ধ করতে Supabase Auth-এর Phone Confirmations বন্ধ করতে হবে।';return}
+  if(!result.data.session){
+   $('customerAuthMessage').textContent='অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Email Confirmation চালু থাকায় লগইন সম্পূর্ণ হয়নি। Supabase Auth → Email Provider-এ Confirm Email OFF করতে হবে।';
+   return;
+  }
   $('customerAuthOverlay').classList.remove('show');
   if(resumeOrderAfterAuth){resumeOrderAfterAuth=false;$('placeOrder').click()}
  }catch(e){$('customerAuthMessage').textContent=e.message||'লগইন করা যায়নি।'}finally{b.disabled=false}
