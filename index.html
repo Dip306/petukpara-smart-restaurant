@@ -187,8 +187,8 @@ $('cartOverlay').addEventListener('click',e=>{if(e.target===$('cartOverlay'))$('
 document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{orderType=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('active',x===b));$('dineFields').classList.toggle('hide',orderType!=='dine_in');$('deliveryFields').classList.toggle('hide',orderType!=='delivery')});
 $('applyCoupon').onclick=async()=>{const code=$('couponCode').value.trim();if(!code){$('couponMessage').textContent='কুপন কোড লিখুন।';return}const {data,error}=await db.rpc('validate_customer_coupon',{p_code:code,p_subtotal:cartSum()});if(error){$('couponMessage').textContent='কুপন যাচাই করা যায়নি: '+error.message;return}const result=Array.isArray(data)?data[0]:data;if(!result?.valid){couponDiscount=0;appliedCoupon='';$('couponMessage').textContent=result?.message||'কুপনটি গ্রহণযোগ্য নয়।'}else{couponDiscount=Number(result.discount||0);appliedCoupon=result.code||code;$('couponMessage').textContent=result.message+' ছাড়: '+money(couponDiscount)}renderCart()}
 let resumeOrderAfterAuth=false;
-function normalizeCustomerPhone(v){return String(v||'').replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'')}
-function openCustomerAuth(resume=false){resumeOrderAfterAuth=resume;setCustomerAuthMode('signin');$('customerAuthOverlay').classList.add('show');$('customerAuthMessage').textContent='লগইন করতে মোবাইল নম্বর ও পাসওয়ার্ড দিন।'}
+function normalizeCustomerPhone(v){return String(v||'').replace(/\\D/g,'').replace(/^91(?=\\d{10}$)/,'')}
+function openCustomerAuth(resume=false){resumeOrderAfterAuth=resume;setCustomerAuthMode('signin');$('customerAuthOverlay').classList.add('show');$('customerAuthMessage').textContent='মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে LOGIN করুন। নতুন হলে নাম লিখে REGISTER করতে হবে।'}
 $('customerAccountOpen').onclick=()=>openCustomerAuth(false);
 $('customerAuthClose').onclick=()=>$('customerAuthOverlay').classList.remove('show');
 $('myOrdersClose').onclick=()=>{$('myOrdersOverlay').classList.remove('show');if(myOrdersAutoRefresh){clearInterval(myOrdersAutoRefresh);myOrdersAutoRefresh=null}};
@@ -196,23 +196,33 @@ $('myOrdersOpen').onclick=loadMyOrders;
 function customerAuthEmail(phone){return phone+'@customer.petukpara.invalid'}
 async function customerAuth(mode){
  const phone=normalizeCustomerPhone($('customerAuthPhone').value),password=$('customerAuthPassword').value,name=$('customerAuthName').value.trim();
- if(!/^\d{10}$/.test(phone)||password.length<8){$('customerAuthMessage').textContent='সঠিক ১০ সংখ্যার নম্বর ও অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।';return}
- if(mode==='signup'&&!name){$('customerAuthMessage').textContent='নতুন অ্যাকাউন্টের জন্য নাম লিখুন।';return}
+ if(!/^\\d{10}$/.test(phone)||password.length<8){$('customerAuthMessage').textContent='সঠিক ১০ সংখ্যার নম্বর ও অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।';return}
+ if(mode==='signup'&&!name){$('customerAuthMessage').textContent='নতুন অ্যাকাউন্টের জন্য নাম লিখুন।';$('customerAuthName').focus();return}
  const b=$(mode==='signup'?'customerSignUp':'customerSignIn');b.disabled=true;
  $('customerAuthMessage').textContent=mode==='signup'?'অ্যাকাউন্ট তৈরি হচ্ছে...':'লগইন হচ্ছে...';
  try{
   const email=customerAuthEmail(phone);
-  const result=mode==='signup'
-   ?await db.auth.signUp({email,password,options:{data:{full_name:name,phone:'+91'+phone,account_kind:'customer'}}})
-   :await db.auth.signInWithPassword({email,password});
-  if(result.error)throw result.error;
-  if(!result.data.session){
-   $('customerAuthMessage').textContent='অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Email Confirmation চালু থাকায় লগইন সম্পূর্ণ হয়নি। Supabase Auth → Email Provider-এ Confirm Email OFF করতে হবে।';
-   return;
+  if(mode==='signup'){
+   const created=await db.functions.invoke('customer-auth-register',{body:{phone,password,name}});
+   if(created.error)throw created.error;
+   if(created.data?.error)throw new Error(created.data.error);
+  }
+  const result=await db.auth.signInWithPassword({email,password});
+  if(result.error){
+   if(mode==='signin'&&/invalid login credentials|invalid credentials|user not found/i.test(result.error.message||'')){
+    setCustomerAuthMode('signup');
+    $('customerAuthMessage').textContent='এই নম্বরে অ্যাকাউন্ট পাওয়া যায়নি। প্রথমবার হলে নাম লিখে REGISTER চাপুন। আগে অ্যাকাউন্ট খুলে থাকলে সঠিক পাসওয়ার্ড দিয়ে আবার LOGIN করুন।';
+    $('customerAuthName').focus();
+    return;
+   }
+   if(mode==='signup'&&/invalid login credentials|invalid credentials/i.test(result.error.message||'')){
+    throw new Error('অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু লগইন সম্পূর্ণ হয়নি। একই নম্বর ও পাসওয়ার্ড দিয়ে LOGIN করুন।');
+   }
+   throw result.error;
   }
   $('customerAuthOverlay').classList.remove('show');
   if(resumeOrderAfterAuth){resumeOrderAfterAuth=false;$('placeOrder').click()}
- }catch(e){$('customerAuthMessage').textContent=e.message||'লগইন করা যায়নি।'}finally{b.disabled=false}
+ }catch(e){$('customerAuthMessage').textContent=e.message||'অনুরোধটি সম্পন্ন করা যায়নি।'}finally{b.disabled=false}
 }
 function setCustomerAuthMode(mode){const wrap=$('customerAuthNameField');wrap.classList.toggle('customer-register-mode',mode==='signup');$('customerAuthMessage').textContent=mode==='signup'?'নতুন অ্যাকাউন্ট: নাম, মোবাইল ও পাসওয়ার্ড দিন।':'মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন।'}
 $('customerSignIn').onclick=()=>{setCustomerAuthMode('signin');customerAuth('signin')};$('customerSignUp').onclick=()=>{setCustomerAuthMode('signup');customerAuth('signup')};
