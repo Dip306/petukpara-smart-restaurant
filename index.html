@@ -212,6 +212,16 @@ let couponDiscount=0,appliedCoupon='';
 let customerDeliveryCoords=null,deliveryTrackingTimer=null,deliveryTrackingMap=null,deliveryDriverMarker=null,deliveryHomeMarker=null;
 async function getCustomerGps(){if(!window.isSecureContext)return Promise.reject(new Error('নিরাপদ HTTPS সংযোগে অ্যাপটি খুলুন।'));if(!navigator.geolocation)return Promise.reject(new Error('এই ব্রাউজারে Location সুবিধা নেই। Chrome-এ অ্যাপটি খুলুন।'));const attempt=opts=>new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(pos=>resolve({lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:Math.round(pos.coords.accuracy||0)}),reject,opts));let lastError;for(const opts of [{enableHighAccuracy:true,timeout:15000,maximumAge:0},{enableHighAccuracy:false,timeout:20000,maximumAge:60000}]){try{return await attempt(opts)}catch(e){lastError=e;if(e&&e.code===1)break}}const messages={1:'Location permission বন্ধ আছে। ফোনের Settings → Apps → Chrome → Permissions → Location → Allow করুন।',2:'GPS অবস্থান পাওয়া যাচ্ছে না। ফোনের Location চালু করে বাইরে বা জানালার কাছে আবার চেষ্টা করুন।',3:'লোকেশন পেতে সময় লাগছে। ফোনের Location চালু রেখে আবার চেষ্টা করুন।'};throw new Error(messages[lastError&&lastError.code]||'লোকেশন পাওয়া যায়নি। Chrome-এর Location permission পরীক্ষা করে আবার চেষ্টা করুন।')}
 const $=id=>document.getElementById(id),money=n=>'₹'+Number(n||0).toFixed(0);
+// Start the customer menu before optional page controls are wired, so one unrelated UI error cannot block menu loading.
+window.addEventListener('error',e=>{console.error('Customer app script error:',e.error||e.message);const box=document.getElementById('foods');if(box&&box.textContent.includes('মেনু লোড হচ্ছে'))box.innerHTML='<div class="empty">অ্যাপের একটি স্ক্রিপ্টে সমস্যা হয়েছে। পেজটি Refresh করুন। <button class="primary" onclick="location.reload()" style="margin-top:12px">RETRY</button></div>';});
+window.addEventListener('unhandledrejection',e=>console.error('Customer app promise error:',e.reason));
+renderCartBar();
+initSupabaseClient().then(()=>Promise.all([loadMenu(),loadPromotionBanners()])).catch(e=>{
+ console.error('Customer app startup error:',e);
+ const foodBox=document.getElementById('foods');
+ if(foodBox)foodBox.innerHTML='<div class="empty">মেনু লোড হয়নি। '+esc(e.message||'ইন্টারনেট সংযোগ পরীক্ষা করুন।')+' <button class="primary" onclick="location.reload()" style="margin-top:12px">RETRY</button></div>';
+ const count=document.getElementById('foodCount');if(count)count.textContent='মেনু সংযোগে সমস্যা';
+});
 $('shareDeliveryLocation').onclick=async()=>{const b=$('shareDeliveryLocation'),s=$('deliveryLocationStatus');b.disabled=true;b.textContent='LOCATING...';s.textContent='আপনার GPS অবস্থান খোঁজা হচ্ছে...';try{customerDeliveryCoords=await getCustomerGps();b.textContent='✓ LOCATION SHARED';s.textContent='লোকেশন পাওয়া গেছে। অর্ডারটি সম্পন্ন হলে এই অবস্থান ডেলিভারি কর্মীকে পথ দেখাতে ব্যবহৃত হবে।'}catch(e){customerDeliveryCoords=null;b.textContent='SHARE MY LOCATION';s.textContent='লোকেশন পাওয়া যায়নি: '+(e.message||'GPS অনুমতি দিন।');alert('লোকেশন নেওয়া যায়নি। ফোনের Location চালু করে আবার চেষ্টা করুন।')}finally{b.disabled=false}};
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -493,16 +503,7 @@ $('saveFood').onclick=async()=>{
  alert('খাবার সংরক্ষণ হয়েছে।');$('resetFood').click();await loadMenu();await loadAdminFoods();
 };
 $('logout').onclick=async()=>{await db.auth.signOut();isAdmin=false;adminOrders=[];$('adminForm').classList.add('hide');$('adminBox').classList.remove('show');};
-renderCartBar();
-initSupabaseClient().then(()=>{
- loadMenu();
- loadPromotionBanners();
-}).catch(e=>{
- console.error('Supabase initialization error:',e);
- const foodBox=$('foods');
- if(foodBox) foodBox.innerHTML='<div class="empty">মেনু লোড হয়নি। '+esc(e.message||'ইন্টারনেট সংযোগ পরীক্ষা করুন।')+' <button class="primary" onclick="location.reload()" style="margin-top:12px">RETRY</button></div>';
- const count=$('foodCount');if(count)count.textContent='মেনু সংযোগে সমস্যা'; 
-});
+
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/petukpara-smart-restaurant/sw.js').catch(e=>console.log('Service Worker Error:',e)))}
 </script>
 </body></html>
