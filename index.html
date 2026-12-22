@@ -73,6 +73,25 @@ header{background:linear-gradient(180deg,#06142f 0%,#071b3c 58%,#f3b900 58%,#f3b
    <div class="admin-actions"><button id="saveFood">Save Food</button><button id="resetFood">Clear</button><button id="logout">Logout</button></div>
    <p class="hint">ছবি আপলোড হবে menu-images Storage bucket-এ।</p><h4>Existing foods</h4><div id="adminFoods"></div>
    <section class="orders-admin" style="border-top:2px solid #f0d28c;padding-top:18px">
+    <h4>Coupon Management / কুপন তৈরি</h4>
+    <p class="hint">এখানে কুপন তৈরি করুন। তারপর একই কোড ব্যানারে লিখুন।</p>
+    <input id="couponEditId" type="hidden">
+    <div class="admin-grid">
+     <div class="field"><label>Coupon Code</label><input id="couponAdminCode" placeholder="PETUK20"></div>
+     <div class="field"><label>Coupon Title</label><input id="couponAdminTitle" placeholder="২০% ছাড়"></div>
+     <div class="field"><label>Discount Type</label><select id="couponAdminType"><option value="percent">Percentage (%)</option><option value="fixed">Fixed Amount (₹)</option></select></div>
+     <div class="field"><label>Discount Value</label><input id="couponAdminValue" type="number" min="0.01" step="0.01"></div>
+     <div class="field"><label>Minimum Order (₹)</label><input id="couponAdminMin" type="number" min="0" value="0"></div>
+     <div class="field"><label>Maximum Discount (₹, optional)</label><input id="couponAdminMax" type="number" min="0"></div>
+     <div class="field"><label>Usage Limit (optional)</label><input id="couponAdminLimit" type="number" min="1"></div>
+     <div class="field"><label>Start Date (optional)</label><input id="couponAdminStart" type="datetime-local"></div>
+     <div class="field"><label>End Date (optional)</label><input id="couponAdminEnd" type="datetime-local"></div>
+     <div class="field wide"><label>Description</label><textarea id="couponAdminDescription" placeholder="কুপনের শর্ত লিখুন"></textarea></div>
+    </div>
+    <div class="admin-actions"><button type="button" id="saveAdminCoupon">Save Coupon</button><button type="button" id="clearAdminCoupon">Clear</button></div>
+    <div id="adminCoupons"></div>
+   </section>
+   <section class="orders-admin" style="border-top:2px solid #f0d28c;padding-top:18px">
     <h4>Offer Banner Management / অফার ব্যানার</h4>
     <p class="hint">ব্যানারে নিজের লেখা ও কুপন কোড দিন। গ্রাহক কোড কপি করে Cart-এ Apply করবেন।</p>
     <input id="promoEditId" type="hidden">
@@ -282,8 +301,32 @@ async function adminLogin(){
  if(error){$('loginMsg').textContent=error.message;$('loginBtn').disabled=false;return}
  const {data:profile,error:pe}=await db.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
  if(pe||!profile){await db.auth.signOut();$('loginMsg').textContent='এই account-এ Admin permission নেই।';$('loginBtn').disabled=false;return}
- isAdmin=true;$('loginOverlay').classList.remove('show');$('adminBox').classList.add('show');$('adminStatus').textContent='Admin verified. You are signed in.';$('adminForm').classList.remove('hide');$('adminOpen').textContent='ADMIN PANEL';await loadAdminFoods();await loadAdminPromos();await loadAdminOrders();$('loginBtn').disabled=false;
+ isAdmin=true;$('loginOverlay').classList.remove('show');$('adminBox').classList.add('show');$('adminStatus').textContent='Admin verified. You are signed in.';$('adminForm').classList.remove('hide');$('adminOpen').textContent='ADMIN PANEL';await loadAdminFoods();await loadAdminCoupons();await loadAdminPromos();await loadAdminOrders();$('loginBtn').disabled=false;
 }
+async function loadAdminCoupons(){
+ if(!isAdmin)return;const box=$('adminCoupons');if(!box)return;
+ const {data,error}=await db.from('customer_coupons').select('*').order('created_at',{ascending:false});
+ if(error){box.textContent='কুপন লোড হয়নি: '+error.message;return}
+ box.innerHTML=(data||[]).map(c=>'<div class="promo-admin-row"><div><b>'+esc(c.code)+'</b><small>'+esc(c.title||'')+' · '+(c.discount_type==='percent'?Number(c.discount_value)+'%':money(c.discount_value))+' · '+(c.is_active?'চালু':'বন্ধ')+'</small></div><div style="display:flex;gap:5px"><button type="button" data-coupon-edit="'+c.id+'">Edit</button><button type="button" data-coupon-toggle="'+c.id+'">'+(c.is_active?'বন্ধ':'চালু')+'</button><button type="button" data-coupon-delete="'+c.id+'">Delete</button></div></div>').join('')||'<p class="hint">এখনো কোনো কুপন তৈরি হয়নি।</p>';
+ box.querySelectorAll('[data-coupon-edit]').forEach(b=>b.onclick=()=>editAdminCoupon(b.dataset.couponEdit));
+ box.querySelectorAll('[data-coupon-toggle]').forEach(b=>b.onclick=async()=>{const c=(data||[]).find(x=>x.id===b.dataset.couponToggle);if(!c)return;const {error}=await db.from('customer_coupons').update({is_active:!c.is_active}).eq('id',c.id);if(error)alert('কুপন পরিবর্তন হয়নি: '+error.message);else await loadAdminCoupons()});
+ box.querySelectorAll('[data-coupon-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('এই কুপনটি Delete করবেন?'))return;const {error}=await db.from('customer_coupons').delete().eq('id',b.dataset.couponDelete);if(error)alert('কুপন Delete হয়নি: '+error.message);else await loadAdminCoupons()});
+}
+function editAdminCoupon(id){
+ db.from('customer_coupons').select('*').eq('id',id).single().then(({data,error})=>{if(error||!data){alert('কুপনের তথ্য পাওয়া যায়নি।');return}
+ $('couponEditId').value=data.id;$('couponAdminCode').value=data.code||'';$('couponAdminTitle').value=data.title||'';$('couponAdminType').value=data.discount_type||'percent';$('couponAdminValue').value=data.discount_value??'';$('couponAdminMin').value=data.min_order??0;$('couponAdminMax').value=data.max_discount??'';$('couponAdminLimit').value=data.usage_limit??'';$('couponAdminStart').value=data.starts_at?new Date(data.starts_at).toISOString().slice(0,16):'';$('couponAdminEnd').value=data.ends_at?new Date(data.ends_at).toISOString().slice(0,16):'';$('couponAdminDescription').value=data.description||'';window.scrollTo({top:$('adminBox').offsetTop,behavior:'smooth'});
+ });
+}
+$('clearAdminCoupon').onclick=()=>{['couponEditId','couponAdminCode','couponAdminTitle','couponAdminValue','couponAdminMax','couponAdminLimit','couponAdminStart','couponAdminEnd','couponAdminDescription'].forEach(id=>$(id).value='');$('couponAdminType').value='percent';$('couponAdminMin').value='0'};
+$('saveAdminCoupon').onclick=async()=>{
+ if(!isAdmin)return;
+ const code=$('couponAdminCode').value.trim().toUpperCase(),title=$('couponAdminTitle').value.trim(),discount_value=Number($('couponAdminValue').value);
+ if(!/^[A-Z0-9_-]{3,30}$/.test(code)||!discount_value||discount_value<=0){alert('৩–৩০ অক্ষরের কুপন কোড এবং সঠিক Discount Value দিন।');return}
+ const payload={code,title:title||code,description:$('couponAdminDescription').value.trim()||null,discount_type:$('couponAdminType').value,discount_value,min_order:Number($('couponAdminMin').value)||0,max_discount:$('couponAdminMax').value?Number($('couponAdminMax').value):null,usage_limit:$('couponAdminLimit').value?Number($('couponAdminLimit').value):null,starts_at:$('couponAdminStart').value?new Date($('couponAdminStart').value).toISOString():null,ends_at:$('couponAdminEnd').value?new Date($('couponAdminEnd').value).toISOString():null,is_active:true};
+ const id=$('couponEditId').value;const result=id?await db.from('customer_coupons').update(payload).eq('id',id):await db.from('customer_coupons').insert(payload);
+ if(result.error){alert('কুপন সংরক্ষণ হয়নি: '+result.error.message);return}
+ alert('কুপন সংরক্ষণ হয়েছে। এখন এই কোডটি ব্যানারে ব্যবহার করতে পারবেন।');$('clearAdminCoupon').click();await loadAdminCoupons();
+};
 async function loadPromotionBanners(){
  const box=$('promotionBanners');if(!box)return;
  const {data,error}=await db.from('promotion_banners').select('id,title,message,image_url,coupon_code,starts_at,ends_at,is_active,sort_order').eq('is_active',true).order('sort_order').order('created_at',{ascending:false});
