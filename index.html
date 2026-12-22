@@ -55,6 +55,10 @@ body:not(.admin-page) .cart-bar{bottom:calc(78px + env(safe-area-inset-bottom))!
  body:not(.admin-page) .hero-banner>img{height:auto!important;aspect-ratio:10/3!important;object-fit:contain!important}
 }
 
+/* Responsive menu: two columns on phones and compact screens */
+@media(max-width:800px){.food-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
+@media(min-width:801px){.food-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
 </style>
 </head>
 <body>
