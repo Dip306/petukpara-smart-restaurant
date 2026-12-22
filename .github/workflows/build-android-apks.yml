@@ -80,6 +80,26 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Add Android location permissions for WebView geolocation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          marker = '<manifest '
+          if 'android.permission.ACCESS_FINE_LOCATION' not in s:
+              pos = s.find('>')
+              if pos < 0:
+                  raise SystemExit('AndroidManifest.xml manifest tag not found')
+              permissions = '''
+              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+              '''
+              s = s[:pos + 1] + permissions + s[pos + 1:]
+              p.write_text(s)
+          print('Location permissions present in AndroidManifest.xml')
+          PY
+
       - name: Force-copy Petukpara logo into every Android launcher density
         run: |
           node <<'NODE'
