@@ -61,10 +61,10 @@ body:not(.admin-page) .cart-bar{bottom:calc(78px + env(safe-area-inset-bottom))!
 
 
 /* Petukpara customer promotional slider */
-.promo-strip{display:block;max-width:1200px;margin:4px auto 18px;padding:0 14px;position:relative}
+.promo-strip{display:block;max-width:1200px;margin:0 auto 18px;padding:0 14px;position:relative}
 .promo-slider{position:relative;overflow:hidden;border-radius:17px;box-shadow:0 7px 22px #10182720;background:#102444;touch-action:pan-y}
 .promo-track{display:flex;transition:transform .55s cubic-bezier(.22,.75,.25,1);will-change:transform}
-.promo-slide{flex:0 0 100%;min-width:100%;min-height:132px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 22px;color:#fff;background:linear-gradient(110deg,#0b1b36,#21466b)}
+.promo-slide{flex:0 0 100%;min-width:100%;min-height:104px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;color:#fff;background:linear-gradient(110deg,#0b1b36,#21466b)}
 .promo-slide:before{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff20;border-radius:50%;right:7%;top:-82px;box-shadow:0 0 0 22px #ffffff08,0 0 0 45px #ffffff06}
 .promo-slide.gold{background:linear-gradient(110deg,#111c32,#77501e 75%,#c18a35)}
 .promo-slide.red{background:linear-gradient(110deg,#351019,#8b2026 72%,#c65b32)}
@@ -74,12 +74,12 @@ body:not(.admin-page) .cart-bar{bottom:calc(78px + env(safe-area-inset-bottom))!
 .promo-slide h4{font:800 clamp(19px,4vw,30px) Poppins,'Hind Siliguri',sans-serif;line-height:1.12;margin:5px 0;color:#fff}
 .promo-slide p{font-size:clamp(11px,2.2vw,14px);line-height:1.35;margin:0;color:#f4f0e8}
 .promo-slide .promo-action{display:inline-block;margin-top:9px;border:0;border-radius:20px;padding:6px 13px;background:#ffd36e;color:#172235;font-size:11px;font-weight:800}
-.promo-art{position:relative;z-index:1;flex:0 0 auto;width:clamp(76px,21vw,145px);height:clamp(76px,21vw,145px);display:grid;place-items:center;border:1px solid #ffffff40;border-radius:50%;background:radial-gradient(circle,#ffffff35,#ffffff08 68%);font-size:clamp(48px,12vw,82px);filter:drop-shadow(0 8px 8px #0005)}
+.promo-art{position:relative;z-index:1;flex:0 0 auto;width:clamp(64px,17vw,120px);height:clamp(64px,17vw,120px);display:grid;place-items:center;border:1px solid #ffffff40;border-radius:50%;background:radial-gradient(circle,#ffffff35,#ffffff08 68%);font-size:clamp(48px,12vw,82px);filter:drop-shadow(0 8px 8px #0005)}
 .promo-dots{display:flex;justify-content:center;align-items:center;gap:7px;padding-top:9px}
 .promo-dot{width:7px;height:7px;border:0;border-radius:10px;background:#c8cdd5;padding:0;transition:width .2s,background .2s}
 .promo-dot.active{width:21px;background:#bd8428}
 .promo-slide .promo-code{margin-top:8px}
-@media(max-width:420px){.promo-slide{padding:14px 15px;min-height:122px}.promo-copybox{max-width:72%}.promo-slide h4{font-size:18px}.promo-slide p{font-size:11px}.promo-art{width:76px;height:76px;font-size:45px}}
+@media(max-width:420px){.promo-slide{padding:9px 13px;min-height:92px}.promo-copybox{max-width:72%}.promo-slide h4{font-size:18px}.promo-slide p{font-size:11px}.promo-art{width:64px;height:64px;font-size:40px}}
 
 </style>
 </head>
@@ -89,7 +89,7 @@ body:not(.admin-page) .cart-bar{bottom:calc(78px + env(safe-area-inset-bottom))!
  <div class="hero-banner">
   <img src="./petukpara-banner.jpg" alt="পেটুকপাড়া Chinese Indian Restaurant"><div class="banner-search-cover" aria-hidden="true"></div>
  </div>
- <div class="hero-side" style="padding:7px 16px 12px;background:#07152f;border-bottom:1px solid #d6a323;justify-content:center">
+ <div class="hero-side" style="padding:7px 16px 0;background:#07152f;border-bottom:1px solid #d6a323;justify-content:center">
   <div class="search-wrap">
    <span aria-hidden="true">⌕</span>
    <input class="search" id="search" type="search" placeholder="Search food / খাবার খুঁজুন..." autocomplete="off">
