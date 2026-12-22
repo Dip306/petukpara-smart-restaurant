@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root{--navy:#101827;--navy2:#1b2d48;--gold:#f5bd55;--gold2:#ffda91;--cream:#fffaf1;--ink:#172235;--muted:#788397;--line:#e8ebf0;--green:#16865b;--shadow:0 18px 48px #10182716}
 *{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:var(--ink);font-family:'Hind Siliguri',sans-serif;padding-bottom:165px}button,input,select,textarea{font:inherit}button{cursor:pointer}
@@ -178,7 +178,34 @@ body:not(.admin-page) .cart-bar{bottom:calc(78px + env(safe-area-inset-bottom))!
  <script>
 const SUPABASE_URL='https://nckqbcibcipyoxqpflme.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_3LWdTuZnIXeAP1oUpdH9zg_HbgdC_W_';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let db=null;
+async function initSupabaseClient(){
+ const sources=[
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+  'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+ ];
+ let lastError=null;
+ for(const src of sources){
+  try{
+   if(window.supabase&&typeof window.supabase.createClient==='function')break;
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');let settled=false;
+    const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value)};
+    const timer=setTimeout(()=>finish(reject,new Error('Supabase library load timeout')),12000);
+    script.src=src;script.async=true;
+    script.onload=()=>finish(resolve);
+    script.onerror=()=>finish(reject,new Error('Could not load '+src));
+    document.head.appendChild(script);
+   });
+   if(window.supabase&&typeof window.supabase.createClient==='function')break;
+   throw new Error('Supabase library loaded without createClient');
+  }catch(e){lastError=e;console.warn('Supabase CDN failed:',src,e)}
+ }
+ if(!window.supabase||typeof window.supabase.createClient!=='function'){
+  throw new Error('Supabase লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ চালু করে Retry করুন। '+(lastError?.message||''));
+ }
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+}
 let categories=[],foods=[],cart={},activeCat='all',orderType='dine_in',editingId=null,isAdmin=false,adminFoods=[];
 let favoriteIds=[];try{favoriteIds=JSON.parse(localStorage.getItem('petukpara_favorites')||'[]')}catch(e){favoriteIds=[]}
 let couponDiscount=0,appliedCoupon='';
@@ -466,7 +493,16 @@ $('saveFood').onclick=async()=>{
  alert('খাবার সংরক্ষণ হয়েছে।');$('resetFood').click();await loadMenu();await loadAdminFoods();
 };
 $('logout').onclick=async()=>{await db.auth.signOut();isAdmin=false;adminOrders=[];$('adminForm').classList.add('hide');$('adminBox').classList.remove('show');};
-loadMenu();loadPromotionBanners();renderCartBar();
+renderCartBar();
+initSupabaseClient().then(()=>{
+ loadMenu();
+ loadPromotionBanners();
+}).catch(e=>{
+ console.error('Supabase initialization error:',e);
+ const foodBox=$('foods');
+ if(foodBox) foodBox.innerHTML='<div class="empty">মেনু লোড হয়নি। '+esc(e.message||'ইন্টারনেট সংযোগ পরীক্ষা করুন।')+' <button class="primary" onclick="location.reload()" style="margin-top:12px">RETRY</button></div>';
+ const count=$('foodCount');if(count)count.textContent='মেনু সংযোগে সমস্যা'; 
+});
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/petukpara-smart-restaurant/sw.js').catch(e=>console.log('Service Worker Error:',e)))}
 </script>
 </body></html>
