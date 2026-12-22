@@ -416,12 +416,19 @@ function promoSlideMarkup(p,i){
  return '<article class="promo-slide '+themes[i%themes.length]+'"><div class="promo-copybox"><div class="promo-eyebrow">PETUKPARA · SPECIAL</div><h4>'+esc(title)+'</h4><p>'+esc(message)+'</p>'+(p.coupon_code?'<div><span class="promo-code">'+esc(p.coupon_code)+'</span><button class="promo-copy" type="button" data-promo-code="'+esc(p.coupon_code)+'">কোড নিন</button></div>':'<button class="promo-action" type="button" data-promo-menu="1">EXPLORE MENU</button>')+'</div>'+image+'</article>';
 }
 function startPromoSlider(){
- const box=$('promotionBanners'),track=box?.querySelector('.promo-track'),dots=box?.querySelectorAll('.promo-dot');if(!track)return;
- const count=track.children.length;const show=(n)=>{promoSlideIndex=(n+count)%count;track.style.transform='translateX(-'+(promoSlideIndex*100)+'%)';dots?.forEach((d,i)=>d.classList.toggle('active',i===promoSlideIndex))};
- dots?.forEach((d,i)=>d.onclick=()=>{show(i);if(promoSlideTimer)clearInterval(promoSlideTimer);promoSlideTimer=setInterval(()=>show(promoSlideIndex+1),4000)});
- if(promoSlideTimer)clearInterval(promoSlideTimer);promoSlideIndex=0;show(0);
- if(count>1)promoSlideTimer=setInterval(()=>show(promoSlideIndex+1),4000);
- let startX=0;const slider=box.querySelector('.promo-slider');slider.ontouchstart=e=>{startX=e.touches[0].clientX};slider.ontouchend=e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>35){show(promoSlideIndex+(dx<0?1:-1));if(promoSlideTimer)clearInterval(promoSlideTimer);promoSlideTimer=setInterval(()=>show(promoSlideIndex+1),4000)}};
+ const box=$('promotionBanners'),track=box?.querySelector('.promo-track'),dots=box?.querySelectorAll('.promo-dot'),slider=box?.querySelector('.promo-slider');
+ if(!track||!slider)return;
+ const count=track.children.length;
+ const show=(n)=>{promoSlideIndex=(n+count)%count;track.style.transform='translate3d(-'+(promoSlideIndex*100)+'%,0,0)';dots?.forEach((d,i)=>d.classList.toggle('active',i===promoSlideIndex))};
+ const restartAuto=()=>{if(promoSlideTimer)clearInterval(promoSlideTimer);promoSlideTimer=count>1?setInterval(()=>show(promoSlideIndex+1),4000):null};
+ dots?.forEach((d,i)=>d.onclick=()=>{show(i);restartAuto()});
+ if(promoSlideTimer)clearInterval(promoSlideTimer);
+ promoSlideIndex=0;show(0);restartAuto();
+ let startX=0,startY=0,dragging=false;
+ slider.style.touchAction='pan-y';
+ slider.onpointerdown=e=>{startX=e.clientX;startY=e.clientY;dragging=true};
+ slider.onpointerup=e=>{if(!dragging)return;dragging=false;const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){show(promoSlideIndex+(dx<0?1:-1));restartAuto()}};
+ slider.onpointercancel=()=>{dragging=false};
 }
 async function loadPromotionBanners(){
  const box=$('promotionBanners');if(!box)return;
