@@ -86,16 +86,16 @@ jobs:
           from pathlib import Path
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          marker = '<manifest '
+          import re
           if 'android.permission.ACCESS_FINE_LOCATION' not in s:
-              pos = s.find('>')
-              if pos < 0:
-                  raise SystemExit('AndroidManifest.xml manifest tag not found')
+              match = re.search(r'<manifest\\b[^>]*>', s)
+              if not match:
+                  raise SystemExit('AndroidManifest.xml manifest root tag not found')
               permissions = '''
               <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
               <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
               '''
-              s = s[:pos + 1] + permissions + s[pos + 1:]
+              s = s[:match.end()] + permissions + s[match.end():]
               p.write_text(s)
           print('Location permissions present in AndroidManifest.xml')
           PY
