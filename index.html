@@ -59,6 +59,28 @@ body:not(.admin-page) .cart-bar{bottom:calc(78px + env(safe-area-inset-bottom))!
 @media(max-width:800px){.food-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
 @media(min-width:801px){.food-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 
+
+/* Petukpara customer promotional slider */
+.promo-strip{display:block;max-width:1200px;margin:14px auto 18px;padding:0 14px;position:relative}
+.promo-slider{position:relative;overflow:hidden;border-radius:17px;box-shadow:0 7px 22px #10182720;background:#102444;touch-action:pan-y}
+.promo-track{display:flex;transition:transform .55s cubic-bezier(.22,.75,.25,1);will-change:transform}
+.promo-slide{flex:0 0 100%;min-width:100%;min-height:132px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 22px;color:#fff;background:linear-gradient(110deg,#0b1b36,#21466b)}
+.promo-slide:before{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff20;border-radius:50%;right:7%;top:-82px;box-shadow:0 0 0 22px #ffffff08,0 0 0 45px #ffffff06}
+.promo-slide.gold{background:linear-gradient(110deg,#111c32,#77501e 75%,#c18a35)}
+.promo-slide.red{background:linear-gradient(110deg,#351019,#8b2026 72%,#c65b32)}
+.promo-slide.green{background:linear-gradient(110deg,#0b2926,#17604f 72%,#b18a43)}
+.promo-copybox{position:relative;z-index:1;max-width:72%;min-width:0}
+.promo-eyebrow{font:800 10px Poppins,sans-serif;letter-spacing:1.5px;color:#ffdc8a;text-transform:uppercase}
+.promo-slide h4{font:800 clamp(19px,4vw,30px) Poppins,'Hind Siliguri',sans-serif;line-height:1.12;margin:5px 0;color:#fff}
+.promo-slide p{font-size:clamp(11px,2.2vw,14px);line-height:1.35;margin:0;color:#f4f0e8}
+.promo-slide .promo-action{display:inline-block;margin-top:9px;border:0;border-radius:20px;padding:6px 13px;background:#ffd36e;color:#172235;font-size:11px;font-weight:800}
+.promo-art{position:relative;z-index:1;flex:0 0 auto;width:clamp(76px,21vw,145px);height:clamp(76px,21vw,145px);display:grid;place-items:center;border:1px solid #ffffff40;border-radius:50%;background:radial-gradient(circle,#ffffff35,#ffffff08 68%);font-size:clamp(48px,12vw,82px);filter:drop-shadow(0 8px 8px #0005)}
+.promo-dots{display:flex;justify-content:center;align-items:center;gap:7px;padding-top:9px}
+.promo-dot{width:7px;height:7px;border:0;border-radius:10px;background:#c8cdd5;padding:0;transition:width .2s,background .2s}
+.promo-dot.active{width:21px;background:#bd8428}
+.promo-slide .promo-code{margin-top:8px}
+@media(max-width:420px){.promo-slide{padding:14px 15px;min-height:122px}.promo-copybox{max-width:72%}.promo-slide h4{font-size:18px}.promo-slide p{font-size:11px}.promo-art{width:76px;height:76px;font-size:45px}}
+
 </style>
 </head>
 <body>
@@ -386,13 +408,34 @@ $('saveAdminCoupon').onclick=async()=>{
  if(result.error){alert('কুপন সংরক্ষণ হয়নি: '+result.error.message);return}
  alert('কুপন সংরক্ষণ হয়েছে। এখন এই কোডটি ব্যানারে ব্যবহার করতে পারবেন।');$('clearAdminCoupon').click();await loadAdminCoupons();
 };
+let promoSlideIndex=0,promoSlideTimer=null;
+function promoSlideMarkup(p,i){
+ const themes=['blue','gold','red','green'];const icons=['🍗','🍜','🍛','🎟️'];
+ const title=p.title||'Petukpara Special',message=p.message||'Chinese & Indian delicious food';
+ const image=p.image_url?'<img class="promo-art" src="'+esc(p.image_url)+'" alt="" style="object-fit:cover;border-radius:50%">':'<div class="promo-art" aria-hidden="true">'+icons[i%icons.length]+'</div>';
+ return '<article class="promo-slide '+themes[i%themes.length]+'"><div class="promo-copybox"><div class="promo-eyebrow">PETUKPARA · SPECIAL</div><h4>'+esc(title)+'</h4><p>'+esc(message)+'</p>'+(p.coupon_code?'<div><span class="promo-code">'+esc(p.coupon_code)+'</span><button class="promo-copy" type="button" data-promo-code="'+esc(p.coupon_code)+'">কোড নিন</button></div>':'<button class="promo-action" type="button" data-promo-menu="1">EXPLORE MENU</button>')+'</div>'+image+'</article>';
+}
+function startPromoSlider(){
+ const box=$('promotionBanners'),track=box?.querySelector('.promo-track'),dots=box?.querySelectorAll('.promo-dot');if(!track)return;
+ const count=track.children.length;const show=(n)=>{promoSlideIndex=(n+count)%count;track.style.transform='translateX(-'+(promoSlideIndex*100)+'%)';dots?.forEach((d,i)=>d.classList.toggle('active',i===promoSlideIndex))};
+ dots?.forEach((d,i)=>d.onclick=()=>{show(i);if(promoSlideTimer)clearInterval(promoSlideTimer);promoSlideTimer=setInterval(()=>show(promoSlideIndex+1),4000)});
+ if(promoSlideTimer)clearInterval(promoSlideTimer);promoSlideIndex=0;show(0);
+ if(count>1)promoSlideTimer=setInterval(()=>show(promoSlideIndex+1),4000);
+ let startX=0;const slider=box.querySelector('.promo-slider');slider.ontouchstart=e=>{startX=e.touches[0].clientX};slider.ontouchend=e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>35){show(promoSlideIndex+(dx<0?1:-1));if(promoSlideTimer)clearInterval(promoSlideTimer);promoSlideTimer=setInterval(()=>show(promoSlideIndex+1),4000)}};
+}
 async function loadPromotionBanners(){
  const box=$('promotionBanners');if(!box)return;
  const {data,error}=await db.from('promotion_banners').select('id,title,message,image_url,coupon_code,starts_at,ends_at,is_active,sort_order').eq('is_active',true).order('sort_order').order('created_at',{ascending:false});
- if(error){console.warn('Promotion banners:',error.message);box.innerHTML='';return}
- const rows=data||[];
- box.innerHTML=rows.map(p=>'<article class="promo-card">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="">':'')+'<div style="min-width:0;flex:1"><h4>'+esc(p.title)+'</h4><p>'+esc(p.message||'')+'</p>'+(p.coupon_code?'<span class="promo-code">'+esc(p.coupon_code)+'</span><button class="promo-copy" type="button" data-promo-code="'+esc(p.coupon_code)+'">কোড নিন</button>':'')+'</div></article>').join('');
+ const rows=(!error&&data&&data.length)?data:[
+  {title:'আজকের স্পেশাল',message:'পেটুকপাড়ার মজাদার খাবার উপভোগ করুন',image_url:null},
+  {title:'Chinese Food Specials',message:'চাউমিন ও প্রিয় চাইনিজ খাবার—অর্ডার করুন',image_url:null},
+  {title:'Indian Food Favorites',message:'বিরিয়ানি, রোল ও থালির স্বাদ নিন',image_url:null},
+  {title:'Special Offers & Coupons',message:'নতুন অফার ও কুপন পেতে আমাদের সঙ্গে থাকুন',image_url:null}
+ ];
+ box.innerHTML='<div class="promo-slider"><div class="promo-track">'+rows.map((p,i)=>promoSlideMarkup(p,i)).join('')+'</div></div><div class="promo-dots" aria-label="বিজ্ঞাপন পরিবর্তন">'+rows.map((p,i)=>'<button type="button" class="promo-dot '+(i===0?'active':'')+'" aria-label="বিজ্ঞাপন '+(i+1)+'"></button>').join('')+'</div>';
  box.querySelectorAll('[data-promo-code]').forEach(b=>b.onclick=()=>{$('couponCode').value=b.dataset.promoCode;$('viewCart').click();$('couponMessage').textContent='কুপন কোড বসানো হয়েছে। Apply চাপুন।'});
+ box.querySelectorAll('[data-promo-menu]').forEach(b=>b.onclick=()=>$('menuSection').scrollIntoView({behavior:'smooth'}));
+ startPromoSlider();
 }
 async function loadAdminPromos(){
  if(!isAdmin)return;
