@@ -214,6 +214,7 @@ body:not(.admin-page) .cart-bar button{padding:9px 14px!important;font-size:13px
   <div class="field"><label>Your Name</label><input id="custName" placeholder="আপনার নাম"></div>
   <div class="field"><label>Phone Number</label><input id="custPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div>
   <div class="field"><label>Delivery Address</label><textarea id="custAddress" placeholder="সম্পূর্ণ ঠিকানা লিখুন"></textarea></div>
+  <div class="field" style="padding:12px;border:1px solid #dce2ea;border-radius:12px;background:#f8fbff"><label>📍 Delivery Live Location / ডেলিভারি লোকেশন (Optional)</label><button type="button" id="shareDeliveryLocation" class="edit-btn" style="width:100%;background:#0b315f;color:#fff">SHARE MY LOCATION (OPTIONAL)</button><p class="hint" id="deliveryLocationStatus">ইচ্ছা হলে লোকেশন শেয়ার করুন। না দিলেও ঠিকানা দিয়ে অর্ডার করা যাবে।</p></div>
   <div class="field"><label>Payment Method</label><select id="paymentMethod"><option value="cod">Cash on Delivery</option><option value="upi">UPI (pay before delivery)</option></select></div>
   <p class="hint">কাছাকাছি ডেলিভারি ফ্রি হতে পারে। দূরের ক্ষেত্রে ডেলিভারি চার্জ আগে ফোনে জানিয়ে সম্মতি নেওয়া হবে। UPI বেছে নিলে অর্ডারের পর QR কোড বা UPI App দিয়ে পেমেন্ট করতে পারবেন।</p>
   <div style="display:flex;gap:14px;flex-wrap:wrap"><a href="tel:9093244008" style="color:#087a4b;font-weight:700;font-size:13px">☎ Call restaurant</a><a href="https://wa.me/919093244008" target="_blank" rel="noopener" style="color:#16865b;font-weight:700;font-size:13px">WhatsApp message</a></div>
@@ -267,7 +268,8 @@ async function initSupabaseClient(){
 let categories=[],foods=[],cart={},activeCat='all',orderType='dine_in',editingId=null,isAdmin=false,adminFoods=[];
 let favoriteIds=[];try{favoriteIds=JSON.parse(localStorage.getItem('petukpara_favorites')||'[]')}catch(e){favoriteIds=[]}
 let couponDiscount=0,appliedCoupon='';
-let deliveryTrackingTimer=null,deliveryTrackingMap=null,deliveryDriverMarker=null,deliveryHomeMarker=null;
+let customerDeliveryCoords=null,deliveryTrackingTimer=null,deliveryTrackingMap=null,deliveryDriverMarker=null,deliveryHomeMarker=null;
+async function getCustomerGps(){if(!navigator.geolocation)throw new Error('এই ডিভাইসে GPS সুবিধা নেই।');return await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(p=>resolve({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:Math.round(p.coords.accuracy||0)}),e=>reject(new Error(e.code===1?'Location permission দেওয়া হয়নি।':e.code===2?'GPS অবস্থান পাওয়া যাচ্ছে না।':'লোকেশন পেতে সময় শেষ হয়েছে।')),{enableHighAccuracy:true,timeout:15000,maximumAge:60000}))}
 const $=id=>document.getElementById(id),money=n=>'₹'+Number(n||0).toFixed(0);
 // Start the customer menu before optional page controls are wired, so one unrelated UI error cannot block menu loading.
 window.addEventListener('error',e=>{console.error('Customer app script error:',e.error||e.message);const box=document.getElementById('foods');if(box&&box.textContent.includes('মেনু লোড হচ্ছে'))box.innerHTML='<div class="empty">অ্যাপের একটি স্ক্রিপ্টে সমস্যা হয়েছে। পেজটি Refresh করুন। <button class="primary" onclick="location.reload()" style="margin-top:12px">RETRY</button></div>';});
@@ -279,6 +281,8 @@ initSupabaseClient().then(()=>Promise.all([loadMenu(),loadPromotionBanners()])).
  if(foodBox)foodBox.innerHTML='<div class="empty">মেনু লোড হয়নি। '+esc(e.message||'ইন্টারনেট সংযোগ পরীক্ষা করুন।')+' <button class="primary" onclick="location.reload()" style="margin-top:12px">RETRY</button></div>';
  const count=document.getElementById('foodCount');if(count)count.textContent='মেনু সংযোগে সমস্যা';
 });
+$('shareDeliveryLocation').onclick=async()=>{const b=$('shareDeliveryLocation'),s=$('deliveryLocationStatus');b.disabled=true;b.textContent='LOCATING...';s.textContent='GPS অবস্থান খোঁজা হচ্ছে...';try{customerDeliveryCoords=await getCustomerGps();b.textContent='✓ LOCATION SHARED';s.textContent='লোকেশন শেয়ার হয়েছে। অর্ডার করতে ঠিকানাও লিখুন।'}catch(e){customerDeliveryCoords=null;b.textContent='SHARE MY LOCATION (OPTIONAL)';s.textContent=(e.message||'লোকেশন পাওয়া যায়নি।')+' চাইলে বাদ দিয়ে ঠিকানা দিয়ে অর্ডার করুন।'}finally{b.disabled=false}};
+
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadMenu(){
  const foodBox=$('foods');
@@ -409,6 +413,7 @@ $('placeOrder').onclick=async()=>{
   const {data,error}=await db.rpc('create_customer_order_v3',{p_order_type:orderType,p_customer_name:name,p_customer_phone:phone||null,p_delivery_address:address||null,p_table_code:table||null,p_items:rows.map(x=>({menu_item_id:x.food.id,quantity:x.qty})),p_notes:$('notes').value.trim()||null,p_payment_method:payment,p_coupon_code:appliedCoupon||null});
   if(error)throw error;
   const orderId=String(data||'');const orderCode='PP-'+orderId.toUpperCase();localStorage.setItem('petukpara_last_order_id',orderCode);
+  if(orderType==='delivery'&&customerDeliveryCoords){const savedLocation=await db.rpc('save_customer_delivery_location',{p_order_id:orderCode,p_customer_phone:phone,p_lat:customerDeliveryCoords.lat,p_lng:customerDeliveryCoords.lng});if(savedLocation.error)console.error('Optional customer location save failed',savedLocation.error)}
   const payable=Math.max(0,rows.reduce((sum,x)=>sum+Number(x.food.price)*x.qty,0)-couponDiscount);
   $('orderSuccess').style.display='block';
   if(payment==='upi'){
