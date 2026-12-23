@@ -178,7 +178,6 @@ body:not(.admin-page) .cart-bar{bottom:calc(78px + env(safe-area-inset-bottom))!
  <div class="switch"><button class="active" data-type="dine_in">Dine In</button><button data-type="delivery">Home Delivery</button></div>
  <div id="dineFields">
   <div class="field"><label>Your Name / আপনার নাম</label><input id="dineName" placeholder="আপনার নাম লিখুন"></div>
-  <div class="field"><label>Phone Number / মোবাইল নম্বর</label><input id="dinePhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div>
   <div class="field"><label>Table Code</label><select id="tableCode"><option value="">Select your table</option><option>TABLE01</option><option>TABLE02</option><option>TABLE03</option><option>TABLE04</option><option>TABLE05</option><option>TABLE06</option><option>TABLE07</option><option>TABLE08</option><option>TABLE09</option><option>TABLE10</option><option>TABLE11</option><option>TABLE12</option></select></div>
   <p class="hint">Payment at counter.</p>
  </div>
@@ -202,8 +201,8 @@ body:not(.admin-page) .cart-bar{bottom:calc(78px + env(safe-area-inset-bottom))!
  <div class="field"><label>Phone Number for this order</label><input id="trackPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div>
  <button class="primary" id="trackSubmit">TRACK ORDER</button>
  <div style="display:flex;align-items:center;gap:10px;margin:17px 0;color:#788397;font-size:12px"><span style="height:1px;background:#e8ebf0;flex:1"></span>OR<span style="height:1px;background:#e8ebf0;flex:1"></span></div>
- <div class="field"><label>মোবাইল নম্বর দিয়ে সব অর্ডার দেখুন</label><input id="trackPhoneLookup" inputmode="numeric" maxlength="10" placeholder="আপনার ১০ সংখ্যার মোবাইল নম্বর"></div>
- <button class="primary" id="trackPhoneSubmit" style="background:#071b3c;color:#ffd21b">FIND MY ORDERS</button>
+ <div class="field"><label>মোবাইল নম্বর দিয়ে Home Delivery অর্ডার খুঁজুন</label><input id="trackPhoneLookup" inputmode="numeric" maxlength="10" placeholder="আপনার ১০ সংখ্যার মোবাইল নম্বর"></div>
+ <button class="primary" id="trackPhoneSubmit" style="background:#071b3c;color:#ffd21b">FIND DELIVERY ORDERS</button>
  <div id="trackResult" style="margin-top:14px"></div>
  </div></div>
  <script>
@@ -358,7 +357,7 @@ async function trackOrdersByPhone(){
   if(!orders.length){$('trackResult').innerHTML='<div class="orders-empty">এই নম্বরে কোনো অর্ডার পাওয়া যায়নি। নতুন অর্ডার করার সময় এই মোবাইল নম্বরটি দিন।</div>';return}
   const labels={pending:'অর্ডার গ্রহণের অপেক্ষায়',accepted:'অর্ডার গ্রহণ করা হয়েছে',preparing:'খাবার তৈরি হচ্ছে',ready:'অর্ডার প্রস্তুত',completed:'অর্ডার সম্পন্ন',cancelled:'অর্ডার বাতিল'};
   const types={delivery:'Home Delivery',dine_in:'Dine In',takeaway:'Parcel / Takeaway'};
-  $('trackResult').innerHTML='<div style="font-weight:800;margin:4px 0 10px">'+orders.length+'টি অর্ডার পাওয়া গেছে</div>'+orders.map(o=>{
+  $('trackResult').innerHTML='<div style="font-weight:800;margin:4px 0 10px">'+orders.length+'টি Home Delivery অর্ডার পাওয়া গেছে</div>'+orders.map(o=>{
    const code=o.order_code||('PP-'+String(o.id||'').toUpperCase());
    const date=o.created_at?new Date(o.created_at).toLocaleString('bn-IN'):'';
    const items=Array.isArray(o.items)?o.items:[];
@@ -378,7 +377,7 @@ function normalizeCustomerPhone(v){return String(v||'').replace(/[০-৯]/g,d=>
 $('placeOrder').onclick=async()=>{
  const rows=cartRows();if(!rows.length){alert('প্রথমে খাবার যোগ করুন।');return}
  let name='',phone='',address='',table='',payment='counter';
- if(orderType==='dine_in'){name=$('dineName').value.trim();phone=normalizeCustomerPhone($('dinePhone').value);table=$('tableCode').value;if(!name){alert('আপনার নাম লিখুন।');return}if(!/^[0-9]{10}$/.test(phone)){alert('১০ সংখ্যার মোবাইল নম্বর লিখুন।');return}if(!table){alert('Table নির্বাচন করুন।');return}}
+ if(orderType==='dine_in'){name=$('dineName').value.trim();table=$('tableCode').value;if(!name){alert('আপনার নাম লিখুন।');return}if(!table){alert('Table নির্বাচন করুন।');return}}
  else{name=$('custName').value.trim();phone=$('custPhone').value.trim();address=$('custAddress').value.trim();payment=$('paymentMethod').value;if(!name||!/^\d{10}$/.test(phone)||!address){alert('নাম, ১০ সংখ্যার ফোন ও সম্পূর্ণ ঠিকানা লিখুন।');return}if(!customerDeliveryCoords){alert('অর্ডার করার আগে SHARE MY LOCATION চাপুন।');return}}
  const btn=$('placeOrder');btn.disabled=true;btn.textContent='SENDING...';
  try{
