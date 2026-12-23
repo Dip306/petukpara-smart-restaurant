@@ -629,4 +629,5 @@ $('logout').onclick=async()=>{await db.auth.signOut();isAdmin=false;adminOrders=
 
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/petukpara-smart-restaurant/sw.js').catch(e=>console.log('Service Worker Error:',e)))}
 </script>
+<!-- Server-verified UPI bill total is used before displaying the payment QR. -->
 </body></html>
