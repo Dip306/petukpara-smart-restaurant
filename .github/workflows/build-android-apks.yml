@@ -88,7 +88,7 @@ jobs:
           s = p.read_text()
           import re
           if 'android.permission.ACCESS_FINE_LOCATION' not in s:
-              match = re.search(r'<manifest\\b[^>]*>', s)
+              match = re.search(r'<manifest\b[^>]*>', s)
               if not match:
                   raise SystemExit('AndroidManifest.xml manifest root tag not found')
               permissions = '''
