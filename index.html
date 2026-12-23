@@ -178,6 +178,7 @@ body:not(.admin-page) .cart-bar{bottom:calc(78px + env(safe-area-inset-bottom))!
  <div class="switch"><button class="active" data-type="dine_in">Dine In</button><button data-type="delivery">Home Delivery</button></div>
  <div id="dineFields">
   <div class="field"><label>Your Name / আপনার নাম</label><input id="dineName" placeholder="আপনার নাম লিখুন"></div>
+  <div class="field"><label>Phone Number / মোবাইল নম্বর</label><input id="dinePhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div>
   <div class="field"><label>Table Code</label><select id="tableCode"><option value="">Select your table</option><option>TABLE01</option><option>TABLE02</option><option>TABLE03</option><option>TABLE04</option><option>TABLE05</option><option>TABLE06</option><option>TABLE07</option><option>TABLE08</option><option>TABLE09</option><option>TABLE10</option><option>TABLE11</option><option>TABLE12</option></select></div>
   <p class="hint">Payment at counter.</p>
  </div>
@@ -196,10 +197,14 @@ body:not(.admin-page) .cart-bar{bottom:calc(78px + env(safe-area-inset-bottom))!
 </div></div>
 <div class="overlay" id="trackOverlay"><div class="sheet">
  <div class="sheet-head"><h3>Track Order / Reorder</h3><button class="close" id="trackClose">×</button></div>
- <p class="hint">অর্ডারের Order ID লিখুন। Home Delivery অর্ডারের ক্ষেত্রে অর্ডারে দেওয়া ১০ সংখ্যার ফোন নম্বরও দিন। ফোন ছাড়া Dine In অর্ডার হলে সম্পূর্ণ Order ID দিয়েই ট্র্যাক করা যাবে।</p>
- <div class="field"><label>Order ID</label><input id="trackOrderId" placeholder="সম্পূর্ণ Order ID"></div>
- <div class="field"><label>Phone Number</label><input id="trackPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div>
- <button class="primary" id="trackSubmit">TRACK ORDER</button><div id="trackResult" style="margin-top:14px"></div>
+ <p class="hint">Order ID থাকলে সেটি দিয়ে একটি অর্ডার ট্র্যাক করুন। Order ID ভুলে গেলে নিচে শুধু মোবাইল নম্বর দিয়ে ওই নম্বরে করা সব অর্ডার দেখুন। OTP লাগবে না।</p>
+ <div class="field"><label>Order ID (optional)</label><input id="trackOrderId" placeholder="সম্পূর্ণ Order ID"></div>
+ <div class="field"><label>Phone Number for this order</label><input id="trackPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div>
+ <button class="primary" id="trackSubmit">TRACK ORDER</button>
+ <div style="display:flex;align-items:center;gap:10px;margin:17px 0;color:#788397;font-size:12px"><span style="height:1px;background:#e8ebf0;flex:1"></span>OR<span style="height:1px;background:#e8ebf0;flex:1"></span></div>
+ <div class="field"><label>মোবাইল নম্বর দিয়ে সব অর্ডার দেখুন</label><input id="trackPhoneLookup" inputmode="numeric" maxlength="10" placeholder="আপনার ১০ সংখ্যার মোবাইল নম্বর"></div>
+ <button class="primary" id="trackPhoneSubmit" style="background:#071b3c;color:#ffd21b">FIND MY ORDERS</button>
+ <div id="trackResult" style="margin-top:14px"></div>
  </div></div>
  <script>
 const SUPABASE_URL='https://nckqbcibcipyoxqpflme.supabase.co';
@@ -309,6 +314,8 @@ $('trackOpen').onclick=()=>{if(!$('trackOrderId').value){$('trackOrderId').value
 $('trackClose').onclick=()=>{stopDeliveryTrackingPoll();$('trackOverlay').classList.remove('show')};
 $('trackOverlay').addEventListener('click',e=>{if(e.target===$('trackOverlay')){stopDeliveryTrackingPoll();$('trackOverlay').classList.remove('show')}});
 $('trackSubmit').onclick=trackCustomerOrder;
+$('trackPhoneSubmit').onclick=trackOrdersByPhone;
+$('trackPhoneLookup').addEventListener('keydown',e=>{if(e.key==='Enter')trackOrdersByPhone()});
 let deliveryPollOrder=null,deliveryPollPhone=null;
 function stopDeliveryTrackingPoll(){if(deliveryTrackingTimer){clearInterval(deliveryTrackingTimer);deliveryTrackingTimer=null}}
 function distanceKm(a,b){const r=6371,toRad=x=>x*Math.PI/180,dLat=toRad(b.lat-a.lat),dLng=toRad(b.lng-a.lng),x=Math.sin(dLat/2)**2+Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLng/2)**2;return 2*r*Math.asin(Math.sqrt(x))}
@@ -338,6 +345,30 @@ async function trackCustomerOrder(){
   $('reorderItems').onclick=()=>{let added=0;for(const item of items){const food=foods.find(x=>x.id===item.menu_item_id&&x.is_available);if(food){cart[food.id]=(cart[food.id]||0)+Number(item.quantity);added++}}if(added){renderCartBar();renderCart();$('trackOverlay').classList.remove('show');$('cartOverlay').classList.add('show')}else $('trackResult').insertAdjacentHTML('beforeend','<p class="hint">এই অর্ডারের খাবারগুলো এখন মেনুতে উপলভ্য নেই।</p>')};
  }catch(e){$('trackResult').textContent=e.message||'অর্ডারের তথ্য পাওয়া যায়নি।'}finally{$('trackSubmit').disabled=false;$('trackSubmit').textContent='TRACK ORDER'}
 }
+async function trackOrdersByPhone(){
+ const phone=normalizeCustomerPhone($('trackPhoneLookup').value);
+ if(!/^[0-9]{10}$/.test(phone)){$('trackResult').textContent='সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন।';return}
+ stopDeliveryTrackingPoll();
+ if(deliveryTrackingMap){deliveryTrackingMap.remove();deliveryTrackingMap=null;deliveryDriverMarker=null;deliveryHomeMarker=null}
+ deliveryPollOrder=null;deliveryPollPhone=null;
+ const b=$('trackPhoneSubmit');b.disabled=true;b.textContent='SEARCHING...';$('trackResult').textContent='আপনার অর্ডার খোঁজা হচ্ছে...';
+ try{
+  const {data,error}=await db.rpc('get_customer_orders_by_phone',{p_customer_phone:phone});if(error)throw error;
+  const orders=Array.isArray(data?.orders)?data.orders:[];
+  if(!orders.length){$('trackResult').innerHTML='<div class="orders-empty">এই নম্বরে কোনো অর্ডার পাওয়া যায়নি। নতুন অর্ডার করার সময় এই মোবাইল নম্বরটি দিন।</div>';return}
+  const labels={pending:'অর্ডার গ্রহণের অপেক্ষায়',accepted:'অর্ডার গ্রহণ করা হয়েছে',preparing:'খাবার তৈরি হচ্ছে',ready:'অর্ডার প্রস্তুত',completed:'অর্ডার সম্পন্ন',cancelled:'অর্ডার বাতিল'};
+  const types={delivery:'Home Delivery',dine_in:'Dine In',takeaway:'Parcel / Takeaway'};
+  $('trackResult').innerHTML='<div style="font-weight:800;margin:4px 0 10px">'+orders.length+'টি অর্ডার পাওয়া গেছে</div>'+orders.map(o=>{
+   const code=o.order_code||('PP-'+String(o.id||'').toUpperCase());
+   const date=o.created_at?new Date(o.created_at).toLocaleString('bn-IN'):'';
+   const items=Array.isArray(o.items)?o.items:[];
+   return '<article class="order-card"><div class="order-top"><b>'+esc(code)+'</b><b class="order-total">'+money(o.grand_total)+'</b></div><div class="order-meta">'+esc(date)+'<br>'+esc(types[o.order_type]||o.order_type||'—')+' · '+esc(labels[o.status]||o.status||'—')+'<br>Payment: '+esc(o.payment_method||'—')+' · '+esc(o.payment_status||'pending')+'</div><div class="order-items">'+items.map(x=>esc(x.item_name)+' × '+Number(x.quantity)+' — '+money(x.line_total)).join('<br>')+'</div><button type="button" class="edit-btn" data-phone-order="'+esc(code)+'" style="width:100%;margin-top:10px;background:#071b3c;color:#ffd21b">TRACK THIS ORDER</button></article>';
+  }).join('');
+  $('trackResult').querySelectorAll('[data-phone-order]').forEach(btn=>btn.onclick=()=>{$('trackOrderId').value=btn.dataset.phoneOrder;$('trackPhone').value=phone;trackCustomerOrder()});
+ }catch(e){$('trackResult').textContent=e.message||'অর্ডার খুঁজে পাওয়া যায়নি।'}
+ finally{b.disabled=false;b.textContent='FIND MY ORDERS'}
+}
+
 $('viewCart').onclick=()=>{$('cartOverlay').classList.add('show');$('orderSuccess').style.display='none';renderCart()};
 $('cartClose').onclick=()=>$('cartOverlay').classList.remove('show');
 $('cartOverlay').addEventListener('click',e=>{if(e.target===$('cartOverlay'))$('cartOverlay').classList.remove('show')});
@@ -347,7 +378,7 @@ function normalizeCustomerPhone(v){return String(v||'').replace(/[০-৯]/g,d=>
 $('placeOrder').onclick=async()=>{
  const rows=cartRows();if(!rows.length){alert('প্রথমে খাবার যোগ করুন।');return}
  let name='',phone='',address='',table='',payment='counter';
- if(orderType==='dine_in'){name=$('dineName').value.trim();table=$('tableCode').value;if(!name){alert('আপনার নাম লিখুন।');return}if(!table){alert('Table নির্বাচন করুন।');return}}
+ if(orderType==='dine_in'){name=$('dineName').value.trim();phone=normalizeCustomerPhone($('dinePhone').value);table=$('tableCode').value;if(!name){alert('আপনার নাম লিখুন।');return}if(!/^[0-9]{10}$/.test(phone)){alert('১০ সংখ্যার মোবাইল নম্বর লিখুন।');return}if(!table){alert('Table নির্বাচন করুন।');return}}
  else{name=$('custName').value.trim();phone=$('custPhone').value.trim();address=$('custAddress').value.trim();payment=$('paymentMethod').value;if(!name||!/^\d{10}$/.test(phone)||!address){alert('নাম, ১০ সংখ্যার ফোন ও সম্পূর্ণ ঠিকানা লিখুন।');return}if(!customerDeliveryCoords){alert('অর্ডার করার আগে SHARE MY LOCATION চাপুন।');return}}
  const btn=$('placeOrder');btn.disabled=true;btn.textContent='SENDING...';
  try{
